@@ -24,6 +24,10 @@ or only the clearest shape of the problem, is finished work; widening it later
 is a small edit, and a rule that fires where it should not is one somebody
 turns off.
 
+A variant of a pattern belongs in the rule it varies, even where the grammar
+spells it as a different construct. Give a variant a rule of its own only when
+that makes the configuration dramatically clearer.
+
 ## When to recommend no rule
 
 A request for a rule can be declined, and declining it with the evidence is
@@ -119,6 +123,12 @@ instead, in the words the code's own reader would use. Terms from compilers or
 from the matcher, such as a callee or a node, make the reader translate before
 they can act. Keep it to a few short declarative sentences, since a finding
 that argues its case at length gets skimmed.
+
+Open with the principle to follow, stated as what to do. A message that opens
+on what is wrong leaves the reader to work out what right looks like. Give
+examples as templates, such as is_thing or can_action, spelled as the
+language spells names. A concrete name from one domain reads as the one
+answer, and a template shows the shape every right answer takes.
 
 Keep the message true in every language the rule reaches, and put advice that
 holds in one language alone under that language in the `languages:` block. An
