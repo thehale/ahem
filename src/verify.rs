@@ -13,7 +13,7 @@ enum Expectation {
 }
 
 impl Expectation {
-	fn met_by(&self, found: Option<usize>) -> bool {
+	fn is_met_by(&self, found: Option<usize>) -> bool {
 		match self {
 			Expectation::Finding(None) => found.is_some(),
 			Expectation::Finding(line) => found == *line,
@@ -52,7 +52,7 @@ pub fn verify(rules: &[Rule]) -> usize {
 
 fn check_case(rule: &Rule, lang: Lang, source: &str, expectation: Expectation) -> usize {
 	let chunks = chunks(lang.ast_grep(source), Some(MARKUP));
-	if let Some(chunk) = chunks.iter().find(|chunk| broken(chunk)) {
+	if let Some(chunk) = chunks.iter().find(|chunk| is_broken(chunk)) {
 		say(&format!(
 			"FAIL {}.{lang}: snippet is not {} in {source:?}",
 			rule.id,
@@ -65,7 +65,7 @@ fn check_case(rule: &Rule, lang: Lang, source: &str, expectation: Expectation) -
 		.flat_map(|chunk| chunk.found(rule))
 		.map(|node| node.start_pos().line() + 1)
 		.min();
-	if expectation.met_by(found) {
+	if expectation.is_met_by(found) {
 		0
 	} else {
 		say(&format!(
@@ -77,7 +77,7 @@ fn check_case(rule: &Rule, lang: Lang, source: &str, expectation: Expectation) -
 	}
 }
 
-fn broken(chunk: &Chunk) -> bool {
+fn is_broken(chunk: &Chunk) -> bool {
 	chunk
 		.tree
 		.root()

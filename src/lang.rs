@@ -73,7 +73,7 @@ impl Added {
 		}
 	}
 
-	fn reads(&self, path: &Path) -> bool {
+	fn is_for(&self, path: &Path) -> bool {
 		match self {
 			Added::GoTmpl => path.extension().is_some_and(|ext| ext == "gotmpl"),
 			Added::Ini => is_systemd_unit(path),
@@ -236,7 +236,7 @@ impl Language for Lang {
 
 	fn from_path<P: AsRef<Path>>(path: P) -> Option<Self> {
 		let path = path.as_ref();
-		let added = Added::ALL.iter().find(|added| added.reads(path));
+		let added = Added::ALL.iter().find(|added| added.is_for(path));
 		if let Some(added) = added {
 			return Some(Lang::Added(*added));
 		}

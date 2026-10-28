@@ -32,14 +32,14 @@ impl Chunk {
 				.tree
 				.root()
 				.find_all(&matcher.matcher)
-				.filter(|node| self.owns(node))
+				.filter(|node| self.is_owner_of(node))
 				.filter(|node| !(self.fenced && is_remark(node)))
 				.collect(),
 			None => vec![],
 		}
 	}
 
-	fn owns(&self, node: &Node<'_, StrDoc<Lang>>) -> bool {
+	fn is_owner_of(&self, node: &Node<'_, StrDoc<Lang>>) -> bool {
 		let range = node.range();
 		!self
 			.ceded

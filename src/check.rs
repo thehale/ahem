@@ -47,7 +47,7 @@ fn walk(paths: &[String]) -> Vec<Result<PathBuf, String>> {
 			Err(_) => true,
 		})
 		.filter(|found| match found {
-			Ok(entry) => reviewed_paths.covers(entry.path()),
+			Ok(entry) => reviewed_paths.contains(entry.path()),
 			Err(_) => true,
 		})
 		.map(|found| match found {
@@ -68,7 +68,7 @@ struct Repository {
 }
 
 impl Reviewed {
-	fn covers(&self, path: &Path) -> bool {
+	fn contains(&self, path: &Path) -> bool {
 		let Some(repository) = &self.repository else {
 			return true;
 		};
@@ -138,7 +138,7 @@ pub enum Scope {
 }
 
 impl Scope {
-	fn covers(&self, first: usize, last: usize) -> bool {
+	fn contains_any(&self, first: usize, last: usize) -> bool {
 		match self {
 			Scope::Whole => true,
 			Scope::Lines(lines) => lines.range(first..=last).next().is_some(),
@@ -154,7 +154,7 @@ pub fn findings(rules: &[Rule], path: &Path, source: &str, scope: &Scope) -> Vec
 		for rule in applicable(rules, chunk.lang()) {
 			for node in chunk.found(rule) {
 				let first = node.start_pos().line() + 1;
-				if scope.covers(first, node.end_pos().line() + 1) {
+				if scope.contains_any(first, node.end_pos().line() + 1) {
 					found.push(format!(
 						"{}:{first}: {} [{}]",
 						path.display(),

@@ -34,13 +34,13 @@ fn has_help_flag(args: &[String]) -> bool {
 fn split(args: &[String]) -> (&str, &[String]) {
 	match args.split_first() {
 		Some((command, rest)) if command == "check" => checking(command, rest),
-		Some((command, rest)) if spoken(command) => (command.as_str(), rest),
+		Some((command, rest)) if is_command(command) => (command.as_str(), rest),
 		Some(_) => ("check", args),
 		None => ("check", &[]),
 	}
 }
 
-fn spoken(command: &str) -> bool {
+fn is_command(command: &str) -> bool {
 	COMMANDS.contains(&command) || command.starts_with('-')
 }
 

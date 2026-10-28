@@ -29,20 +29,20 @@ struct Agent {
 
 const AGENTS: &[Agent] = &[
 	Agent {
-		speaks: codex,
+		speaks: is_codex,
 		envelope: hook_output,
 	},
 	Agent {
-		speaks: claude,
+		speaks: is_claude,
 		envelope: hook_output,
 	},
 ];
 
-fn codex(payload: &Value) -> bool {
+fn is_codex(payload: &Value) -> bool {
 	payload.get("turn_id").is_some()
 }
 
-fn claude(payload: &Value) -> bool {
+fn is_claude(payload: &Value) -> bool {
 	payload.get("hook_event_name").is_some()
 }
 
@@ -147,7 +147,10 @@ fn parse_patch(patch: &str) -> Vec<Edit> {
 				path,
 				authored: vec![],
 			}),
-			None => running = absorb(&mut edits, line, running),
+			None => {
+				absorb(&mut edits, line, running);
+				running = !edits.is_empty() && line.starts_with('+');
+			}
 		}
 	}
 	edits
@@ -160,22 +163,21 @@ fn opening(line: &str) -> Option<PathBuf> {
 	Some(PathBuf::from(named.trim()))
 }
 
-fn absorb(edits: &mut [Edit], line: &str, running: bool) -> bool {
+fn absorb(edits: &mut [Edit], line: &str, running: bool) {
 	let Some(edit) = edits.last_mut() else {
-		return false;
+		return;
 	};
 	if let Some(moved) = line.strip_prefix("*** Move to: ") {
 		edit.path = PathBuf::from(moved.trim());
-		return false;
+		return;
 	}
 	let Some(text) = line.strip_prefix('+') else {
-		return false;
+		return;
 	};
 	match (running, edit.authored.last_mut()) {
 		(true, Some(run)) => run.push_str(&format!("\n{text}")),
 		_ => edit.authored.push(text.to_string()),
 	}
-	true
 }
 
 fn gather(arguments: &Value, keys: &[&str]) -> Vec<String> {
@@ -229,14 +231,14 @@ mod tests {
 
 	#[test]
 	fn knows_codex_by_its_turn() {
-		assert!(codex(&json!({"turn_id": "t1"})));
-		assert!(!codex(&json!({"hook_event_name": "PostToolUse"})));
+		assert!(is_codex(&json!({"turn_id": "t1"})));
+		assert!(!is_codex(&json!({"hook_event_name": "PostToolUse"})));
 	}
 
 	#[test]
 	fn knows_claude_by_its_event() {
-		assert!(claude(&json!({"hook_event_name": "PostToolUse"})));
-		assert!(!claude(&json!({"tool_name": "Edit"})));
+		assert!(is_claude(&json!({"hook_event_name": "PostToolUse"})));
+		assert!(!is_claude(&json!({"tool_name": "Edit"})));
 	}
 
 	#[test]
