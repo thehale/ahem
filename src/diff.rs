@@ -22,8 +22,8 @@ pub fn check(rules: &[Rule], args: &[String]) -> usize {
 	}
 }
 
-pub fn check_file(rules: &[Rule], named: &str, paths: &[String]) -> usize {
-	let source = named.trim_start_matches("--diff=");
+pub fn check_file(rules: &[Rule], flag: &str, paths: &[String]) -> usize {
+	let source = flag.trim_start_matches("--diff=");
 	match std::fs::read_to_string(source) {
 		Ok(patch) => examine(rules, &touched_files(&patch), paths),
 		Err(error) => report_read_error(source, error),
@@ -50,8 +50,8 @@ fn check_uncommitted(rules: &[Rule], paths: &[String]) -> usize {
 }
 
 fn list_untracked() -> Vec<String> {
-	let listed = spoken(&["ls-files", "--others", "--exclude-standard"]).unwrap_or_default();
-	listed.lines().map(str::to_string).collect()
+	let untracked = spoken(&["ls-files", "--others", "--exclude-standard"]).unwrap_or_default();
+	untracked.lines().map(str::to_string).collect()
 }
 
 fn report_no_repository() -> usize {
@@ -82,14 +82,14 @@ fn ask(rules: &[Rule], files: &[Touched], path: &str) -> usize {
 }
 
 fn find_covering<'a>(files: &'a [Touched], path: &str) -> Option<&'a Touched> {
-	let wanted = std::fs::canonicalize(path).ok()?;
+	let target = std::fs::canonicalize(path).ok()?;
 	files
 		.iter()
-		.find(|file| resolve(&file.path) == Some(wanted.clone()))
+		.find(|file| resolve(&file.path) == Some(target.clone()))
 }
 
-fn resolve(named: &Path) -> Option<PathBuf> {
-	std::fs::canonicalize(locate(named)?).ok()
+fn resolve(path: &Path) -> Option<PathBuf> {
+	std::fs::canonicalize(locate(path)?).ok()
 }
 
 fn touched_files(patch: &str) -> Vec<Touched> {
@@ -109,8 +109,8 @@ fn touched_files(patch: &str) -> Vec<Touched> {
 }
 
 fn destination(text: &str) -> Option<PathBuf> {
-	let named = text.strip_prefix("+++ ")?.split('\t').next()?;
-	Some(PathBuf::from(named))
+	let path = text.strip_prefix("+++ ")?.split('\t').next()?;
+	Some(PathBuf::from(path))
 }
 
 fn hunk_start(text: &str) -> Option<usize> {
@@ -162,30 +162,30 @@ fn inspect(rules: &[Rule], file: &Touched) -> usize {
 	}
 }
 
-fn locate(named: &Path) -> Option<PathBuf> {
-	candidates(named).into_iter().find(|path| path.is_file())
+fn locate(path: &Path) -> Option<PathBuf> {
+	candidates(path).into_iter().find(|candidate| candidate.is_file())
 }
 
-fn candidates(named: &Path) -> Vec<PathBuf> {
-	let bare = bare_path(named);
-	let mut tried = vec![named.to_path_buf(), bare.clone()];
+fn candidates(path: &Path) -> Vec<PathBuf> {
+	let bare = bare_path(path);
+	let mut paths = vec![path.to_path_buf(), bare.clone()];
 	if let Some(root) = root() {
-		tried.push(root.join(named));
-		tried.push(root.join(bare));
+		paths.push(root.join(path));
+		paths.push(root.join(bare));
 	}
-	tried
+	paths
 }
 
-fn bare_path(named: &Path) -> PathBuf {
-	let mut parts = named.components();
+fn bare_path(path: &Path) -> PathBuf {
+	let mut parts = path.components();
 	match parts.next().is_some() {
 		true => parts.as_path().to_path_buf(),
-		false => named.to_path_buf(),
+		false => path.to_path_buf(),
 	}
 }
 
-fn report_missing(named: &Path) -> usize {
-	eprintln!("ahem: {} is in the diff but not on disk", named.display());
+fn report_missing(path: &Path) -> usize {
+	eprintln!("ahem: {} is in the diff but not on disk", path.display());
 	1
 }
 

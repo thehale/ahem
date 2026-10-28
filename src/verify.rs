@@ -35,10 +35,10 @@ pub fn verify(rules: &[Rule]) -> usize {
 	let mut cases = 0;
 	for rule in rules {
 		for (lang, snippets) in &rule.tests {
-			for flagged in &snippets.invalid {
+			for snippet in &snippets.invalid {
 				cases += 1;
-				let expectation = Expectation::Finding(flagged.line());
-				failures += check_case(rule, *lang, flagged.source(), expectation);
+				let expectation = Expectation::Finding(snippet.line());
+				failures += check_case(rule, *lang, snippet.source(), expectation);
 			}
 			for source in &snippets.valid {
 				cases += 1;

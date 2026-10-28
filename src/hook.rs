@@ -80,11 +80,11 @@ fn kept(payload: &str) {
 	let Ok(path) = std::env::var(JOURNAL) else {
 		return;
 	};
-	let opened = std::fs::OpenOptions::new()
+	let file = std::fs::OpenOptions::new()
 		.create(ALWAYS)
 		.append(ALWAYS)
 		.open(path);
-	if let Ok(mut journal) = opened {
+	if let Ok(mut journal) = file {
 		let _ = writeln!(journal, "{}", payload.trim_end());
 	}
 }
@@ -157,10 +157,10 @@ fn parse_patch(patch: &str) -> Vec<Edit> {
 }
 
 fn opening(line: &str) -> Option<PathBuf> {
-	let named = line
+	let path = line
 		.strip_prefix("*** Add File: ")
 		.or_else(|| line.strip_prefix("*** Update File: "))?;
-	Some(PathBuf::from(named.trim()))
+	Some(PathBuf::from(path.trim()))
 }
 
 fn absorb(edits: &mut [Edit], line: &str, running: bool) {
@@ -201,9 +201,9 @@ fn gather(arguments: &Value, keys: &[&str]) -> Vec<String> {
 	found
 }
 
-fn scope(source: &str, authored: &[String]) -> Scope {
+fn scope(source: &str, insertions: &[String]) -> Scope {
 	let mut lines = BTreeSet::new();
-	for text in authored {
+	for text in insertions {
 		lines.extend(locate(source, text));
 	}
 	match lines.is_empty() {
@@ -212,12 +212,12 @@ fn scope(source: &str, authored: &[String]) -> Scope {
 	}
 }
 
-fn locate(source: &str, authored: &str) -> Vec<usize> {
-	let Some(at) = source.find(authored) else {
+fn locate(source: &str, insertion: &str) -> Vec<usize> {
+	let Some(at) = source.find(insertion) else {
 		return vec![];
 	};
 	let first = source[..at].matches('\n').count() + 1;
-	let last = first + authored.trim_end_matches('\n').matches('\n').count();
+	let last = first + insertion.trim_end_matches('\n').matches('\n').count();
 	(first..=last).collect()
 }
 

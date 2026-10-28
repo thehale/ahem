@@ -44,7 +44,7 @@ impl Chunk {
 		!self
 			.ceded
 			.iter()
-			.any(|ceded| ceded.start <= range.start && range.end <= ceded.end)
+			.any(|span| span.start <= range.start && range.end <= span.end)
 	}
 }
 
@@ -52,18 +52,22 @@ pub fn chunks(tree: Tree, markup: Option<Lang>) -> Vec<Chunk> {
 	split(tree, markup, UNFENCED)
 }
 
-fn split(tree: Tree, markup: Option<Lang>, fenced: bool) -> Vec<Chunk> {
+fn split(tree: Tree, markup: Option<Lang>, is_fenced: bool) -> Vec<Chunk> {
 	let inner = parse_regions(&tree, markup);
-	let ceded = inner
+	let ceded_spans = inner
 		.iter()
 		.flat_map(seen)
 		.map(|span| span.start_byte..span.end_byte)
 		.collect();
-	let fenced_below = fenced || *tree.lang() == Lang::Builtin(SupportLang::Markdown);
+	let fenced_below = is_fenced || *tree.lang() == Lang::Builtin(SupportLang::Markdown);
 	let below = inner
 		.into_iter()
 		.flat_map(|tree| split(tree, Some(MARKUP), fenced_below));
-	let mut all = vec![Chunk { tree, ceded, fenced }];
+	let mut all = vec![Chunk {
+		tree,
+		ceded: ceded_spans,
+		fenced: is_fenced,
+	}];
 	all.extend(below);
 	all
 }
@@ -106,11 +110,11 @@ fn parse(tree: &Tree, lang: Lang, spans: &[Span]) -> Option<Tree> {
 			parser.set_included_ranges(spans).ok()?;
 			parser.set_language(&lang.get_ts_language()).ok()?;
 			let src = tree.get_text().to_string();
-			let parsed = parser.parse(&src, None)?;
+			let syntax_tree = parser.parse(&src, None)?;
 			Some(AstGrep::doc(StrDoc {
 				src,
 				lang,
-				tree: parsed,
+				tree: syntax_tree,
 			}))
 		}
 	}

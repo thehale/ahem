@@ -77,10 +77,10 @@ pub fn compile() -> Result<Vec<Rule>, String> {
 		let name = file.path().file_name().ok_or("rule file has no name")?;
 		let stem = file.path().file_stem().ok_or("rule file has no name")?;
 		let text = file.contents_utf8().ok_or("rule file is not utf-8")?;
-		let authored: Authored =
+		let definition: Authored =
 			from_str(text).map_err(|error| format!("{}: {error}", file.path().display()))?;
-		check_name(&authored.id, stem)?;
-		rules.push(assemble(authored, tests(name)?)?);
+		check_name(&definition.id, stem)?;
+		rules.push(assemble(definition, tests(name)?)?);
 	}
 	rules.sort_by(|a, b| a.id.cmp(&b.id));
 	Ok(rules)
@@ -104,20 +104,20 @@ fn tests(name: &std::ffi::OsStr) -> Result<BTreeMap<Lang, Snippets>, String> {
 	from_str(text).map_err(|error| format!("{}: {error}", file.path().display()))
 }
 
-fn assemble(authored: Authored, tests: BTreeMap<Lang, Snippets>) -> Result<Rule, String> {
+fn assemble(definition: Authored, tests: BTreeMap<Lang, Snippets>) -> Result<Rule, String> {
 	let mut matchers = BTreeMap::new();
 	for (lang, snippets) in &tests {
-		check_evidence(&authored.id, *lang, snippets)?;
-		let matched =
-			matcher(&authored, *lang).map_err(|error| format!("{}.{lang}: {error}", authored.id))?;
-		matchers.insert(*lang, matched);
+		check_evidence(&definition.id, *lang, snippets)?;
+		let rule_config =
+			matcher(&definition, *lang).map_err(|error| format!("{}.{lang}: {error}", definition.id))?;
+		matchers.insert(*lang, rule_config);
 	}
-	for lang in authored.languages.keys() {
-		check_tailoring(&authored.id, *lang, &tests)?;
+	for lang in definition.languages.keys() {
+		check_tailoring(&definition.id, *lang, &tests)?;
 	}
 	Ok(Rule {
-		id: authored.id.clone(),
-		severity: authored.severity.clone(),
+		id: definition.id.clone(),
+		severity: definition.severity.clone(),
 		matchers,
 		tests,
 	})
@@ -139,39 +139,40 @@ fn check_tailoring(id: &str, lang: Lang, tests: &BTreeMap<Lang, Snippets>) -> Re
 	}
 }
 
-fn matcher(authored: &Authored, lang: Lang) -> Result<RuleConfig<Lang>, String> {
+fn matcher(definition: &Authored, lang: Lang) -> Result<RuleConfig<Lang>, String> {
 	let config = SerializableRuleConfig {
 		core: SerializableRuleCore {
-			rule: body(authored, lang)?,
+			rule: body(definition, lang)?,
 			constraints: None,
 			utils: None,
 			transform: None,
 		},
 		fix: None,
 		rewriters: None,
-		id: authored.id.clone(),
+		id: definition.id.clone(),
 		language: lang,
-		message: message(authored, lang),
+		message: message(definition, lang),
 		note: None,
-		severity: authored.severity.clone(),
+		severity: definition.severity.clone(),
 		labels: None,
 		files: None,
 		ignores: None,
 		url: None,
 		metadata: None,
 	};
-	let matched = RuleConfig::try_from(config, &GlobalRules::default()).map_err(|error| error.to_string())?;
-	check_captures(&matched)?;
-	Ok(matched)
+	let rule_config =
+		RuleConfig::try_from(config, &GlobalRules::default()).map_err(|error| error.to_string())?;
+	check_captures(&rule_config)?;
+	Ok(rule_config)
 }
 
-fn check_captures(matched: &RuleConfig<Lang>) -> Result<(), String> {
-	let defined = matched.matcher.defined_vars();
-	let message = TemplateFix::with_transform(&matched.message, &matched.language, &[]);
+fn check_captures(rule_config: &RuleConfig<Lang>) -> Result<(), String> {
+	let variables = rule_config.matcher.defined_vars();
+	let message = TemplateFix::with_transform(&rule_config.message, &rule_config.language, &[]);
 	let missing: Vec<&str> = message
 		.used_vars()
 		.into_iter()
-		.filter(|name| !defined.contains(name))
+		.filter(|name| !variables.contains(name))
 		.collect();
 	match missing.is_empty() {
 		true => Ok(()),
@@ -182,28 +183,28 @@ fn check_captures(matched: &RuleConfig<Lang>) -> Result<(), String> {
 	}
 }
 
-fn message(authored: &Authored, lang: Lang) -> String {
-	let tailored = authored.languages.get(&lang);
-	let message = tailored
-		.and_then(|tailored| tailored.message.clone())
-		.unwrap_or_else(|| authored.message.clone());
-	match tailored.and_then(|tailored| tailored.addendum.as_ref()) {
+fn message(definition: &Authored, lang: Lang) -> String {
+	let tailoring = definition.languages.get(&lang);
+	let message = tailoring
+		.and_then(|tailoring| tailoring.message.clone())
+		.unwrap_or_else(|| definition.message.clone());
+	match tailoring.and_then(|tailoring| tailoring.addendum.as_ref()) {
 		Some(addendum) => format!("{message} {addendum}"),
 		None => message,
 	}
 }
 
-fn body(authored: &Authored, lang: Lang) -> Result<SerializableRule, String> {
-	let tailored = authored.languages.get(&lang);
-	let base = match tailored.filter(|tailored| !tailored.rule.is_empty()) {
-		Some(tailored) => reparse(serde_yaml::Value::Mapping(tailored.rule.clone()))?,
-		None => authored.rule.clone(),
+fn body(definition: &Authored, lang: Lang) -> Result<SerializableRule, String> {
+	let tailoring = definition.languages.get(&lang);
+	let base = match tailoring.filter(|tailoring| !tailoring.rule.is_empty()) {
+		Some(tailoring) => reparse(serde_yaml::Value::Mapping(tailoring.rule.clone()))?,
+		None => definition.rule.clone(),
 	};
-	let exception = tailored
-		.and_then(|tailored| tailored.except.clone())
+	let exception = tailoring
+		.and_then(|tailoring| tailoring.except.clone())
 		.map(reparse)
 		.transpose()?;
-	let exceptions: Vec<SerializableRule> = [authored.except.clone(), exception]
+	let exceptions: Vec<SerializableRule> = [definition.except.clone(), exception]
 		.into_iter()
 		.flatten()
 		.map(negate)
@@ -279,10 +280,10 @@ languages:
 
 	#[test]
 	fn refuses_a_message_naming_what_the_matcher_does_not_capture() {
-		let authored: Authored =
+		let definition: Authored =
 			from_str("id: example\nseverity: hint\nmessage: Rename $N.\nrule:\n  kind: comment\n").unwrap();
 		assert_eq!(
-			matcher(&authored, Lang::Builtin(SupportLang::Go)).err(),
+			matcher(&definition, Lang::Builtin(SupportLang::Go)).err(),
 			Some("the message names $N, which the matcher does not capture".to_string())
 		);
 	}

@@ -92,7 +92,7 @@ impl Lang {
 
 	fn is_named(&self, name: &str) -> bool {
 		match self {
-			Lang::Builtin(lang) => SupportLang::from_str(name).is_ok_and(|named| named == *lang),
+			Lang::Builtin(lang) => SupportLang::from_str(name).ok() == Some(*lang),
 			_ => self.to_string().eq_ignore_ascii_case(name),
 		}
 	}

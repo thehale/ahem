@@ -96,13 +96,16 @@ pub fn root() -> Option<PathBuf> {
 
 fn repository() -> Option<Repository> {
 	let root = root()?;
-	let listed = spoken(&["-C", root.to_str()?, "ls-files", "-z"])?;
-	let tracked = listed
+	let names = spoken(&["-C", root.to_str()?, "ls-files", "-z"])?;
+	let tracked_paths = names
 		.split('\0')
 		.filter(|name| !name.is_empty())
 		.filter_map(|name| whole(root.join(name)))
 		.collect();
-	Some(Repository { root, tracked })
+	Some(Repository {
+		root,
+		tracked: tracked_paths,
+	})
 }
 
 pub fn spoken(args: &[&str]) -> Option<String> {

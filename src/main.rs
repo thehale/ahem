@@ -90,9 +90,13 @@ fn run(action: impl Fn(&[Rule]) -> usize) -> i32 {
 
 fn list(rules: &[Rule]) {
 	for rule in rules {
-		let reached = names(&rule.matchers.keys().collect::<Vec<&Lang>>());
+		let lang_names = names(&rule.matchers.keys().collect::<Vec<&Lang>>());
 		say(&format!("{}  {:?}", rule.id, rule.severity));
-		say(&format!("  {:2} languages  {}", reached.len(), reached.join(" ")));
+		say(&format!(
+			"  {:2} languages  {}",
+			lang_names.len(),
+			lang_names.join(" ")
+		));
 	}
 }
 
