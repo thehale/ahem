@@ -1,0 +1,195 @@
+# Copyright (c) 2026 Joseph Hale
+# SPDX-License-Identifier: MPL-2.0
+
+id: predicate-named-without-a-question
+severity: hint
+message: >-
+  Functions used for conditional tests should be named like questions.
+  For example: is_thing, can_action.
+rule:
+  all:
+    - any:
+        - kind: identifier
+        - kind: property_identifier
+    - not: &platform
+        regex: "^(checked|disabled|enabled|selected|required|expanded|pressed|muted|paused|ended|reversed)$"
+    - not: &lone
+        regex: "^_?[a-z]{2,}[a-df-z]ed$"
+    - not: &asked
+        regex: "(^_*|_)(is|has|can|should|did|does|was|were|will)([A-Z0-9_]|$)|[a-z0-9](Is|Has|Can|Should|Did|Does|Was|Were|Will)([A-Z0-9_]|$)|^(contains|includes)([A-Z_]|$)"
+    - any:
+        - inside:
+            field: name
+            any:
+              - kind: function_declaration
+              - kind: method_definition
+            not:
+              has:
+                regex: "^set$"
+            has:
+              field: body
+              has:
+                nthChild:
+                  position: 1
+                  reverse: true
+                kind: return_statement
+                has: &boolean
+                  any:
+                    - kind: unary_expression
+                      regex: "^!"
+                    - kind: binary_expression
+                      has:
+                        field: operator
+                        regex: "^(===?|!==?|<=?|>=?|instanceof|in)$"
+        - inside:
+            field: name
+            kind: variable_declarator
+            has:
+              field: value
+              kind: arrow_function
+              has:
+                field: body
+                all:
+                  - not:
+                      kind: statement_block
+                  - any:
+                      - kind: unary_expression
+                        regex: "^!"
+                      - kind: binary_expression
+                        has:
+                          field: operator
+                          regex: "^(===?|!==?|<=?|>=?|instanceof|in)$"
+languages:
+  JavaScript:
+    message: >-
+      Functions used for conditional tests should be named like questions.
+      For example: isThing, canAction. Collection membership
+      should be tested with `includes`.
+  Bash:
+    all:
+      - kind: word
+      - regex: "^_?([a-z]{2,}[a-z]ing|[a-z]{2,}[a-df-z]ed)$"
+      - not:
+          regex: "^_?(string|thing|nothing|something|anything|everything|during|embed|shred)$"
+      - inside:
+          kind: command_name
+          inside:
+            kind: command
+            any:
+              - inside:
+                  field: condition
+                  any:
+                    - kind: if_statement
+                    - kind: elif_clause
+                    - kind: while_statement
+              - inside:
+                  kind: list
+              - inside:
+                  kind: negated_command
+                  any:
+                    - inside:
+                        field: condition
+                        any:
+                          - kind: if_statement
+                          - kind: elif_clause
+                          - kind: while_statement
+                    - inside:
+                        kind: list
+  Python:
+    message: >-
+      Functions used for conditional tests should be named like questions.
+      For example: is_thing, can_action. Collection membership
+      should be tested with `in`.
+    all:
+      - kind: identifier
+      - not: *lone
+      - not: *asked
+      - not:
+          regex: "^__"
+      - inside:
+          field: name
+          kind: function_definition
+          has:
+            field: return_type
+            regex: "^bool$"
+  Ruby:
+    message: >-
+      Methods used for conditional tests should be named like questions.
+      For example: thing?, actionable?. Collection membership
+      should be tested with `include?`.
+    all:
+      - kind: identifier
+      - not: *lone
+      - not:
+          regex: "[?!=]$"
+      - inside:
+          field: name
+          any:
+            - kind: method
+            - kind: singleton_method
+          has:
+            field: body
+            any:
+              - &question
+                any:
+                  - kind: unary
+                    regex: "^(!|not )"
+                  - kind: binary
+                    has:
+                      field: operator
+                      regex: "^(==|!=|<|>|<=|>=|===)$"
+                  - kind: call
+                    has:
+                      field: method
+                      regex: "\\?$"
+              - has:
+                  nthChild:
+                    position: 1
+                    reverse: true
+                  all:
+                    - *question
+  Rust:
+    message: >-
+      Functions used for conditional tests should be named like questions.
+      For example: is_thing, can_action. Collection membership
+      should be tested with `contains`.
+    all:
+      - kind: identifier
+      - not: *lone
+      - not: *asked
+      - inside:
+          field: name
+          kind: function_item
+          has:
+            field: return_type
+            regex: "^bool$"
+          not:
+            inside:
+              stopBy: end
+              kind: impl_item
+              has:
+                field: trait
+                regex: "."
+  TypeScript:
+    message: >-
+      Functions used for conditional tests should be named like questions.
+      For example: isThing, canAction. Collection membership
+      should be tested with `includes`.
+    all:
+      - any:
+          - kind: identifier
+          - kind: property_identifier
+      - not: *lone
+      - not: *platform
+      - not: *asked
+      - inside:
+          field: name
+          any:
+            - kind: function_declaration
+            - kind: method_definition
+          not:
+            has:
+              regex: "^set$"
+          has:
+            field: return_type
+            regex: "^: ?boolean$"
