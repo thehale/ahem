@@ -1,0 +1,99 @@
+# Copyright (c) 2026 Joseph Hale
+# SPDX-License-Identifier: MPL-2.0
+
+id: function-named-as-a-past-action
+severity: hint
+message: >-
+  Functions should be named for what a call to them does. For example:
+  do_action, thing, is_thing.
+rule:
+  all:
+    - any:
+        - kind: identifier
+        - kind: property_identifier
+    - all: &past
+        - regex: "^_?[a-z]{2,}[a-df-z]ed$"
+        - not:
+            regex: "^_?(embed|shred|hundred|kindred|sacred|naked|wicked|wretched|rugged|ragged|jagged|beloved|learned|aged)$"
+        - not:
+            regex: "^_?un[a-z]"
+    - any:
+        - inside:
+            field: name
+            any:
+              - kind: function_declaration
+              - kind: generator_function_declaration
+        - inside:
+            field: name
+            kind: method_definition
+            not:
+              any:
+                - has:
+                    regex: "^set$"
+                - has:
+                    field: name
+                    regex: "^(initialized|connected|disconnected|received|rejected)$"
+                - all:
+                    - has:
+                        regex: "^get$"
+                    - has:
+                        field: name
+                        regex: "^(checked|disabled|enabled|selected|required|expanded|pressed|muted|paused|ended|reversed)$"
+        - inside:
+            field: name
+            kind: variable_declarator
+            has:
+              field: value
+              any:
+                - kind: arrow_function
+                - kind: function_expression
+languages:
+  JavaScript:
+    message: &camel >-
+      Functions should be named for what a call to them does. For example:
+      doAction, thing, isThing. Event handlers should be named for their
+      event. For example: onEvent.
+  Bash:
+    all:
+      - kind: word
+      - all: *past
+      - inside:
+          field: name
+          kind: function_definition
+  Python:
+    all:
+      - kind: identifier
+      - all: *past
+      - inside:
+          field: name
+          kind: function_definition
+  Ruby:
+    message: >-
+      Methods should be named for what a call to them does. For example:
+      do_action, thing, thing?.
+    all:
+      - kind: identifier
+      - all: *past
+      - not:
+          regex: "^(included|extended|inherited|prepended)$"
+      - inside:
+          field: name
+          any:
+            - kind: method
+            - kind: singleton_method
+      - not:
+          inside:
+            stopBy: end
+            kind: class
+            has:
+              field: superclass
+              regex: "(Controller|Mailer|Notifier|Channel)$"
+  Rust:
+    all:
+      - kind: identifier
+      - all: *past
+      - inside:
+          field: name
+          kind: function_item
+  TypeScript:
+    message: *camel
