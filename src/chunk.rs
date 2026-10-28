@@ -49,11 +49,11 @@ impl Chunk {
 }
 
 pub fn chunks(tree: Tree, markup: Option<Lang>) -> Vec<Chunk> {
-	nested(tree, markup, UNFENCED)
+	split(tree, markup, UNFENCED)
 }
 
-fn nested(tree: Tree, markup: Option<Lang>, fenced: bool) -> Vec<Chunk> {
-	let inner = injected(&tree, markup);
+fn split(tree: Tree, markup: Option<Lang>, fenced: bool) -> Vec<Chunk> {
+	let inner = parse_regions(&tree, markup);
 	let ceded = inner
 		.iter()
 		.flat_map(seen)
@@ -62,17 +62,17 @@ fn nested(tree: Tree, markup: Option<Lang>, fenced: bool) -> Vec<Chunk> {
 	let fenced_below = fenced || *tree.lang() == Lang::Builtin(SupportLang::Markdown);
 	let below = inner
 		.into_iter()
-		.flat_map(|tree| nested(tree, Some(MARKUP), fenced_below));
+		.flat_map(|tree| split(tree, Some(MARKUP), fenced_below));
 	let mut all = vec![Chunk { tree, ceded, fenced }];
 	all.extend(below);
 	all
 }
 
-fn injected(tree: &Tree, markup: Option<Lang>) -> Vec<Tree> {
+fn parse_regions(tree: &Tree, markup: Option<Lang>) -> Vec<Tree> {
 	let visible = seen(tree);
 	inject::regions(*tree.lang(), tree.root(), markup)
 		.into_iter()
-		.filter_map(|(name, spans)| parsed(tree, Lang::named(&name)?, &clipped(&spans, &visible)))
+		.filter_map(|(name, spans)| parse(tree, Lang::from_name(&name)?, &clip(&spans, &visible)))
 		.collect()
 }
 
@@ -80,7 +80,7 @@ fn seen(tree: &Tree) -> Vec<Span> {
 	tree.root().get_doc().tree.included_ranges()
 }
 
-fn clipped(spans: &[Span], visible: &[Span]) -> Vec<Span> {
+fn clip(spans: &[Span], visible: &[Span]) -> Vec<Span> {
 	spans
 		.iter()
 		.flat_map(|span| visible.iter().filter_map(|edge| overlap(span, edge)))
@@ -98,7 +98,7 @@ fn overlap(a: &Span, b: &Span) -> Option<Span> {
 	})
 }
 
-fn parsed(tree: &Tree, lang: Lang, spans: &[Span]) -> Option<Tree> {
+fn parse(tree: &Tree, lang: Lang, spans: &[Span]) -> Option<Tree> {
 	match spans.is_empty() {
 		true => None,
 		false => {

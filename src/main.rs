@@ -21,13 +21,13 @@ const COMMANDS: &[&str] = &["check", "rules", "languages", "test"];
 fn main() {
 	let args: Vec<String> = std::env::args().skip(1).collect();
 	let (command, rest) = split(&args);
-	match asked(&args) {
+	match has_help_flag(&args) {
 		true => std::process::exit(help()),
 		false => std::process::exit(dispatch(command, rest)),
 	}
 }
 
-fn asked(args: &[String]) -> bool {
+fn has_help_flag(args: &[String]) -> bool {
 	args.iter().any(|arg| arg == "--help" || arg == "-h")
 }
 
@@ -59,7 +59,7 @@ fn dispatch(command: &str, rest: &[String]) -> i32 {
 		named if named.starts_with("--diff=") => run(|rules| diff::check_file(rules, named, rest)),
 		"test" => run(verify::verify),
 		"rules" => run(|rules| {
-			listed(rules);
+			list(rules);
 			0
 		}),
 		"languages" => {
@@ -88,9 +88,9 @@ fn run(action: impl Fn(&[Rule]) -> usize) -> i32 {
 	}
 }
 
-fn listed(rules: &[Rule]) {
+fn list(rules: &[Rule]) {
 	for rule in rules {
-		let reached = named(&rule.matchers.keys().collect::<Vec<&Lang>>());
+		let reached = names(&rule.matchers.keys().collect::<Vec<&Lang>>());
 		say(&format!("{}  {:?}", rule.id, rule.severity));
 		say(&format!("  {:2} languages  {}", reached.len(), reached.join(" ")));
 	}
@@ -102,12 +102,12 @@ fn listing(lang: Lang) -> String {
 		true => lang.to_string(),
 		false => format!(
 			"{lang} (in {})",
-			named(&hosts.iter().collect::<Vec<&Lang>>()).join(", ")
+			names(&hosts.iter().collect::<Vec<&Lang>>()).join(", ")
 		),
 	}
 }
 
-fn named(langs: &[&Lang]) -> Vec<String> {
+fn names(langs: &[&Lang]) -> Vec<String> {
 	langs.iter().map(|lang| lang.to_string()).collect()
 }
 

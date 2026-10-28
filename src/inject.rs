@@ -62,7 +62,7 @@ pub fn regions<L: LanguageExt>(
 	root: Node<StrDoc<L>>,
 	markup: Option<Lang>,
 ) -> Vec<(String, Vec<TSRange>)> {
-	let mut regions = documented(host, &root);
+	let mut regions = find_doc_comments(host, &root);
 	regions.extend(match host {
 		Lang::Builtin(SupportLang::Html) => SupportLang::Html.extract_injections(root),
 		Lang::Added(Added::GoTmpl) => text(&root, markup),
@@ -80,7 +80,7 @@ pub fn hosts(doc: Lang) -> Vec<Lang> {
 		.collect()
 }
 
-fn documented<L: LanguageExt>(host: Lang, root: &Node<StrDoc<L>>) -> Vec<(String, Vec<TSRange>)> {
+fn find_doc_comments<L: LanguageExt>(host: Lang, root: &Node<StrDoc<L>>) -> Vec<(String, Vec<TSRange>)> {
 	DOC_COMMENTS
 		.iter()
 		.filter(|comment| comment.host == host)

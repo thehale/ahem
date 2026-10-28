@@ -21,7 +21,7 @@ impl Expectation {
 		}
 	}
 
-	fn wanted(&self) -> String {
+	fn describe(&self) -> String {
 		match self {
 			Expectation::Finding(None) => "expected a finding".to_string(),
 			Expectation::Finding(Some(line)) => format!("expected a finding on line {line}"),
@@ -38,11 +38,11 @@ pub fn verify(rules: &[Rule]) -> usize {
 			for flagged in &snippets.invalid {
 				cases += 1;
 				let expectation = Expectation::Finding(flagged.line());
-				failures += reported(rule, *lang, flagged.source(), expectation);
+				failures += check_case(rule, *lang, flagged.source(), expectation);
 			}
 			for source in &snippets.valid {
 				cases += 1;
-				failures += reported(rule, *lang, source, Expectation::Silence);
+				failures += check_case(rule, *lang, source, Expectation::Silence);
 			}
 		}
 	}
@@ -50,7 +50,7 @@ pub fn verify(rules: &[Rule]) -> usize {
 	failures
 }
 
-fn reported(rule: &Rule, lang: Lang, source: &str, expectation: Expectation) -> usize {
+fn check_case(rule: &Rule, lang: Lang, source: &str, expectation: Expectation) -> usize {
 	let chunks = chunks(lang.ast_grep(source), Some(MARKUP));
 	if let Some(chunk) = chunks.iter().find(|chunk| broken(chunk)) {
 		say(&format!(
@@ -71,7 +71,7 @@ fn reported(rule: &Rule, lang: Lang, source: &str, expectation: Expectation) -> 
 		say(&format!(
 			"FAIL {}.{lang}: {} in {source:?}",
 			rule.id,
-			expectation.wanted()
+			expectation.describe()
 		));
 		1
 	}

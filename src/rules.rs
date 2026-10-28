@@ -79,14 +79,14 @@ pub fn compile() -> Result<Vec<Rule>, String> {
 		let text = file.contents_utf8().ok_or("rule file is not utf-8")?;
 		let authored: Authored =
 			from_str(text).map_err(|error| format!("{}: {error}", file.path().display()))?;
-		named(&authored.id, stem)?;
-		rules.push(assembled(authored, tests(name)?)?);
+		check_name(&authored.id, stem)?;
+		rules.push(assemble(authored, tests(name)?)?);
 	}
 	rules.sort_by(|a, b| a.id.cmp(&b.id));
 	Ok(rules)
 }
 
-fn named(id: &str, stem: &std::ffi::OsStr) -> Result<(), String> {
+fn check_name(id: &str, stem: &std::ffi::OsStr) -> Result<(), String> {
 	let stem = stem.to_string_lossy();
 	if id == stem {
 		return Ok(());
@@ -104,16 +104,16 @@ fn tests(name: &std::ffi::OsStr) -> Result<BTreeMap<Lang, Snippets>, String> {
 	from_str(text).map_err(|error| format!("{}: {error}", file.path().display()))
 }
 
-fn assembled(authored: Authored, tests: BTreeMap<Lang, Snippets>) -> Result<Rule, String> {
+fn assemble(authored: Authored, tests: BTreeMap<Lang, Snippets>) -> Result<Rule, String> {
 	let mut matchers = BTreeMap::new();
 	for (lang, snippets) in &tests {
-		evidenced(&authored.id, *lang, snippets)?;
+		check_evidence(&authored.id, *lang, snippets)?;
 		let matched =
 			matcher(&authored, *lang).map_err(|error| format!("{}.{lang}: {error}", authored.id))?;
 		matchers.insert(*lang, matched);
 	}
 	for lang in authored.languages.keys() {
-		tailored(&authored.id, *lang, &tests)?;
+		check_tailoring(&authored.id, *lang, &tests)?;
 	}
 	Ok(Rule {
 		id: authored.id.clone(),
@@ -123,7 +123,7 @@ fn assembled(authored: Authored, tests: BTreeMap<Lang, Snippets>) -> Result<Rule
 	})
 }
 
-fn evidenced(id: &str, lang: Lang, snippets: &Snippets) -> Result<(), String> {
+fn check_evidence(id: &str, lang: Lang, snippets: &Snippets) -> Result<(), String> {
 	match snippets.invalid.is_empty() || snippets.valid.is_empty() {
 		true => Err(format!(
 			"{id}.{lang}: a language needs a snippet the rule flags and one it leaves alone"
@@ -132,7 +132,7 @@ fn evidenced(id: &str, lang: Lang, snippets: &Snippets) -> Result<(), String> {
 	}
 }
 
-fn tailored(id: &str, lang: Lang, tests: &BTreeMap<Lang, Snippets>) -> Result<(), String> {
+fn check_tailoring(id: &str, lang: Lang, tests: &BTreeMap<Lang, Snippets>) -> Result<(), String> {
 	match tests.contains_key(&lang) {
 		true => Ok(()),
 		false => Err(format!("{id}: {lang} is tailored but has no snippets")),
@@ -161,11 +161,11 @@ fn matcher(authored: &Authored, lang: Lang) -> Result<RuleConfig<Lang>, String> 
 		metadata: None,
 	};
 	let matched = RuleConfig::try_from(config, &GlobalRules::default()).map_err(|error| error.to_string())?;
-	captured(&matched)?;
+	check_captures(&matched)?;
 	Ok(matched)
 }
 
-fn captured(matched: &RuleConfig<Lang>) -> Result<(), String> {
+fn check_captures(matched: &RuleConfig<Lang>) -> Result<(), String> {
 	let defined = matched.matcher.defined_vars();
 	let message = TemplateFix::with_transform(&matched.message, &matched.language, &[]);
 	let missing: Vec<&str> = message
@@ -196,37 +196,37 @@ fn message(authored: &Authored, lang: Lang) -> String {
 fn body(authored: &Authored, lang: Lang) -> Result<SerializableRule, String> {
 	let tailored = authored.languages.get(&lang);
 	let base = match tailored.filter(|tailored| !tailored.rule.is_empty()) {
-		Some(tailored) => reparsed(serde_yaml::Value::Mapping(tailored.rule.clone()))?,
+		Some(tailored) => reparse(serde_yaml::Value::Mapping(tailored.rule.clone()))?,
 		None => authored.rule.clone(),
 	};
 	let exception = tailored
 		.and_then(|tailored| tailored.except.clone())
-		.map(reparsed)
+		.map(reparse)
 		.transpose()?;
 	let exceptions: Vec<SerializableRule> = [authored.except.clone(), exception]
 		.into_iter()
 		.flatten()
-		.map(negated)
+		.map(negate)
 		.collect();
 	match exceptions.is_empty() {
 		true => Ok(base),
-		false => Ok(composed(base, exceptions)),
+		false => Ok(compose(base, exceptions)),
 	}
 }
 
-fn reparsed(body: serde_yaml::Value) -> Result<SerializableRule, String> {
+fn reparse(body: serde_yaml::Value) -> Result<SerializableRule, String> {
 	let text = serde_yaml::to_string(&body).map_err(|error| error.to_string())?;
 	from_str(&text).map_err(|error| error.to_string())
 }
 
-fn negated(rule: SerializableRule) -> SerializableRule {
+fn negate(rule: SerializableRule) -> SerializableRule {
 	SerializableRule {
 		not: Some(Box::new(rule)).into(),
 		..Default::default()
 	}
 }
 
-fn composed(base: SerializableRule, exceptions: Vec<SerializableRule>) -> SerializableRule {
+fn compose(base: SerializableRule, exceptions: Vec<SerializableRule>) -> SerializableRule {
 	let mut all = vec![base];
 	all.extend(exceptions);
 	SerializableRule {
@@ -256,7 +256,7 @@ languages:
 	#[test]
 	fn keeps_the_message_for_a_language_that_does_not_tailor_it() {
 		assert_eq!(
-			message(&authored(), Lang::Builtin(SupportLang::Python)),
+			message(&sample(), Lang::Builtin(SupportLang::Python)),
 			"Say it plainly."
 		);
 	}
@@ -264,7 +264,7 @@ languages:
 	#[test]
 	fn appends_a_languages_addendum_to_the_message() {
 		assert_eq!(
-			message(&authored(), Lang::Builtin(SupportLang::Go)),
+			message(&sample(), Lang::Builtin(SupportLang::Go)),
 			"Say it plainly. Go says it with a doc comment."
 		);
 	}
@@ -272,7 +272,7 @@ languages:
 	#[test]
 	fn replaces_the_message_with_a_languages_own() {
 		assert_eq!(
-			message(&authored(), Lang::Builtin(SupportLang::Rust)),
+			message(&sample(), Lang::Builtin(SupportLang::Rust)),
 			"Rust says it differently."
 		);
 	}
@@ -287,7 +287,7 @@ languages:
 		);
 	}
 
-	fn authored() -> Authored {
+	fn sample() -> Authored {
 		from_str(AUTHORED).unwrap()
 	}
 }

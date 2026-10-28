@@ -30,11 +30,11 @@ struct Agent {
 const AGENTS: &[Agent] = &[
 	Agent {
 		speaks: codex,
-		envelope: posted,
+		envelope: hook_output,
 	},
 	Agent {
 		speaks: claude,
-		envelope: posted,
+		envelope: hook_output,
 	},
 ];
 
@@ -46,7 +46,7 @@ fn claude(payload: &Value) -> bool {
 	payload.get("hook_event_name").is_some()
 }
 
-fn posted(context: &str) -> Value {
+fn hook_output(context: &str) -> Value {
 	json!({
 		"hookSpecificOutput": {
 			"hookEventName": "PostToolUse",
@@ -106,18 +106,18 @@ fn about(rules: &[Rule], edit: &Edit) -> Vec<String> {
 	let Ok(source) = std::fs::read_to_string(&edit.path) else {
 		return vec![];
 	};
-	findings(rules, &edit.path, &source, &scoped(&source, &edit.authored))
+	findings(rules, &edit.path, &source, &scope(&source, &edit.authored))
 }
 
 fn edits(arguments: &Value) -> Vec<Edit> {
-	match gathered(arguments, TOUCHED).first() {
+	match gather(arguments, TOUCHED).first() {
 		Some(path) => vec![Edit {
 			path: PathBuf::from(path),
-			authored: gathered(arguments, WRITTEN),
+			authored: gather(arguments, WRITTEN),
 		}],
 		None => patches(arguments)
 			.iter()
-			.flat_map(|patch| patched(patch))
+			.flat_map(|patch| parse_patch(patch))
 			.collect(),
 	}
 }
@@ -138,7 +138,7 @@ fn wording(arguments: &Value) -> Vec<String> {
 	}
 }
 
-fn patched(patch: &str) -> Vec<Edit> {
+fn parse_patch(patch: &str) -> Vec<Edit> {
 	let mut edits: Vec<Edit> = vec![];
 	let mut running = false;
 	for line in patch.lines() {
@@ -147,7 +147,7 @@ fn patched(patch: &str) -> Vec<Edit> {
 				path,
 				authored: vec![],
 			}),
-			None => running = absorbed(&mut edits, line, running),
+			None => running = absorb(&mut edits, line, running),
 		}
 	}
 	edits
@@ -160,7 +160,7 @@ fn opening(line: &str) -> Option<PathBuf> {
 	Some(PathBuf::from(named.trim()))
 }
 
-fn absorbed(edits: &mut [Edit], line: &str, running: bool) -> bool {
+fn absorb(edits: &mut [Edit], line: &str, running: bool) -> bool {
 	let Some(edit) = edits.last_mut() else {
 		return false;
 	};
@@ -178,20 +178,20 @@ fn absorbed(edits: &mut [Edit], line: &str, running: bool) -> bool {
 	true
 }
 
-fn gathered(arguments: &Value, keys: &[&str]) -> Vec<String> {
+fn gather(arguments: &Value, keys: &[&str]) -> Vec<String> {
 	let mut found = vec![];
 	match arguments {
 		Value::Object(fields) => {
 			for (key, held) in fields {
 				match (keys.contains(&key.as_str()), held.as_str()) {
 					(true, Some(text)) => found.push(text.to_string()),
-					_ => found.extend(gathered(held, keys)),
+					_ => found.extend(gather(held, keys)),
 				}
 			}
 		}
 		Value::Array(listed) => {
 			for entry in listed {
-				found.extend(gathered(entry, keys));
+				found.extend(gather(entry, keys));
 			}
 		}
 		_ => (),
@@ -199,10 +199,10 @@ fn gathered(arguments: &Value, keys: &[&str]) -> Vec<String> {
 	found
 }
 
-fn scoped(source: &str, authored: &[String]) -> Scope {
+fn scope(source: &str, authored: &[String]) -> Scope {
 	let mut lines = BTreeSet::new();
 	for text in authored {
-		lines.extend(spanned(source, text));
+		lines.extend(locate(source, text));
 	}
 	match lines.is_empty() {
 		true => Scope::Whole,
@@ -210,7 +210,7 @@ fn scoped(source: &str, authored: &[String]) -> Scope {
 	}
 }
 
-fn spanned(source: &str, authored: &str) -> Vec<usize> {
+fn locate(source: &str, authored: &str) -> Vec<usize> {
 	let Some(at) = source.find(authored) else {
 		return vec![];
 	};
@@ -243,7 +243,7 @@ mod tests {
 	fn finds_the_file_a_call_touched() {
 		let arguments = json!({"file_path": "src/a.ts", "old_string": "x"});
 
-		assert_eq!(gathered(&arguments, TOUCHED), vec!["src/a.ts".to_string()]);
+		assert_eq!(gather(&arguments, TOUCHED), vec!["src/a.ts".to_string()]);
 	}
 
 	#[test]
@@ -251,7 +251,7 @@ mod tests {
 		let arguments = json!({"edits": [{"new_string": "one"}, {"new_string": "two"}]});
 
 		assert_eq!(
-			gathered(&arguments, WRITTEN),
+			gather(&arguments, WRITTEN),
 			vec!["one".to_string(), "two".to_string()]
 		);
 	}
@@ -260,7 +260,7 @@ mod tests {
 	fn reads_the_files_an_apply_patch_names() {
 		let patch = "*** Begin Patch\n*** Add File: a.py\n+one\n*** Update File: b.py\n@@\n-gone\n+two\n*** End Patch";
 
-		let edits = patched(patch);
+		let edits = parse_patch(patch);
 
 		assert_eq!(edits.len(), 2);
 		assert_eq!(edits[0].path, PathBuf::from("a.py"));
@@ -290,7 +290,7 @@ mod tests {
 	fn keeps_a_run_of_added_lines_together() {
 		let patch = "*** Begin Patch\n*** Add File: a.py\n+one\n+two\n@@\n+four\n*** End Patch";
 
-		let edits = patched(patch);
+		let edits = parse_patch(patch);
 
 		assert_eq!(
 			edits[0].authored,
@@ -302,34 +302,34 @@ mod tests {
 	fn follows_a_file_an_apply_patch_moves() {
 		let patch = "*** Begin Patch\n*** Update File: old.py\n*** Move to: new.py\n@@\n+one\n*** End Patch";
 
-		assert_eq!(patched(patch)[0].path, PathBuf::from("new.py"));
+		assert_eq!(parse_patch(patch)[0].path, PathBuf::from("new.py"));
 	}
 
 	#[test]
 	fn passes_over_a_file_an_apply_patch_deletes() {
 		let patch = "*** Begin Patch\n*** Delete File: gone.py\n*** End Patch";
 
-		assert!(patched(patch).is_empty());
+		assert!(parse_patch(patch).is_empty());
 	}
 
 	#[test]
 	fn scopes_to_the_lines_the_written_text_occupies() {
 		let source = "one\ntwo\nthree\nfour\n";
 
-		assert_eq!(spanned(source, "three"), vec![3]);
-		assert_eq!(spanned(source, "two\nthree"), vec![2, 3]);
-		assert_eq!(spanned(source, "absent"), Vec::<usize>::new());
+		assert_eq!(locate(source, "three"), vec![3]);
+		assert_eq!(locate(source, "two\nthree"), vec![2, 3]);
+		assert_eq!(locate(source, "absent"), Vec::<usize>::new());
 	}
 
 	#[test]
 	fn reads_a_whole_file_when_it_cannot_place_what_was_written() {
 		assert!(matches!(
-			scoped("one\ntwo\n", &["absent".to_string()]),
+			scope("one\ntwo\n", &["absent".to_string()]),
 			Scope::Whole
 		));
-		assert!(matches!(scoped("one\ntwo\n", &[]), Scope::Whole));
+		assert!(matches!(scope("one\ntwo\n", &[]), Scope::Whole));
 		assert!(matches!(
-			scoped("one\ntwo\n", &["two".to_string()]),
+			scope("one\ntwo\n", &["two".to_string()]),
 			Scope::Lines(_)
 		));
 	}

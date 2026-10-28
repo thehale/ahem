@@ -16,7 +16,7 @@ const SKIP_HIDDEN: bool = false;
 const REPOSITORY: &str = ".git";
 
 pub fn check(rules: &[Rule], paths: &[String]) -> usize {
-	walked(paths)
+	walk(paths)
 		.iter()
 		.map(|found| match found {
 			Ok(path) => inspect(rules, path),
@@ -30,14 +30,14 @@ fn unopened(error: String) -> usize {
 	1
 }
 
-fn walked(paths: &[String]) -> Vec<Result<PathBuf, String>> {
+fn walk(paths: &[String]) -> Vec<Result<PathBuf, String>> {
 	let mut roots = paths.iter();
 	let first = roots.next().cloned().unwrap_or_else(|| ".".to_string());
 	let mut builder = WalkBuilder::new(first);
 	for root in roots {
 		builder.add(root);
 	}
-	let reviewed = reviewed(paths);
+	let reviewed_paths = review(paths);
 	builder
 		.hidden(SKIP_HIDDEN)
 		.filter_entry(|entry| entry.file_name() != REPOSITORY)
@@ -47,7 +47,7 @@ fn walked(paths: &[String]) -> Vec<Result<PathBuf, String>> {
 			Err(_) => true,
 		})
 		.filter(|found| match found {
-			Ok(entry) => reviewed.covers(entry.path()),
+			Ok(entry) => reviewed_paths.covers(entry.path()),
 			Err(_) => true,
 		})
 		.map(|found| match found {
@@ -82,7 +82,7 @@ impl Reviewed {
 	}
 }
 
-fn reviewed(paths: &[String]) -> Reviewed {
+fn review(paths: &[String]) -> Reviewed {
 	Reviewed {
 		repository: repository(),
 		named: paths.iter().filter_map(whole).collect(),
@@ -120,7 +120,7 @@ fn whole<P: AsRef<Path>>(path: P) -> Option<PathBuf> {
 fn inspect(rules: &[Rule], path: &Path) -> usize {
 	let source = match std::fs::read_to_string(path) {
 		Ok(source) => source,
-		Err(error) => return skipped(path, error),
+		Err(error) => return skip(path, error),
 	};
 	tell(&findings(rules, path, &source, &Scope::Whole))
 }
@@ -168,7 +168,7 @@ pub fn findings(rules: &[Rule], path: &Path, source: &str, scope: &Scope) -> Vec
 	found
 }
 
-fn skipped(path: &Path, error: std::io::Error) -> usize {
+fn skip(path: &Path, error: std::io::Error) -> usize {
 	match error.kind() {
 		std::io::ErrorKind::InvalidData => 0,
 		_ => unopened(format!("{}: {error}", path.display())),

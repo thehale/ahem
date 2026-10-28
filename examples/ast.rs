@@ -44,12 +44,12 @@ fn dump(node: Node<'_, StrDoc<Lang>>, depth: usize, field: &str, ts: &TSLanguage
 		indent = depth * 2
 	);
 	for child in node.children() {
-		let label = fielded(&node, &child, ts);
+		let label = field_label(&node, &child, ts);
 		dump(child, depth + 1, &label, ts);
 	}
 }
 
-fn fielded(parent: &Node<'_, StrDoc<Lang>>, child: &Node<'_, StrDoc<Lang>>, ts: &TSLanguage) -> String {
+fn field_label(parent: &Node<'_, StrDoc<Lang>>, child: &Node<'_, StrDoc<Lang>>, ts: &TSLanguage) -> String {
 	let named = (1..=ts.field_count() as u16)
 		.filter(|id| {
 			parent

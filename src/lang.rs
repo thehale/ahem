@@ -113,8 +113,8 @@ impl Lang {
 	}
 
 	pub fn of(path: &Path, source: &str) -> Option<Lang> {
-		let lang = Lang::from_path(path).or_else(|| source.lines().next().and_then(interpreted));
-		lang.map(|lang| lang.templated(source))
+		let lang = Lang::from_path(path).or_else(|| source.lines().next().and_then(from_shebang));
+		lang.map(|lang| lang.detect_template(source))
 	}
 
 	pub fn markup(path: &Path) -> Option<Lang> {
@@ -128,7 +128,7 @@ impl Lang {
 		}
 	}
 
-	pub fn named(name: &str) -> Option<Lang> {
+	pub fn from_name(name: &str) -> Option<Lang> {
 		let added = Added::ALL
 			.iter()
 			.find(|added| added.name().eq_ignore_ascii_case(name));
@@ -143,7 +143,7 @@ impl Lang {
 			.or_else(|| Lang::from_path(Path::new("named").with_extension(name)))
 	}
 
-	fn templated(self, source: &str) -> Lang {
+	fn detect_template(self, source: &str) -> Lang {
 		match self {
 			Lang::Builtin(SupportLang::Html) if is_go_template(source) => Lang::Added(Added::GoTmpl),
 			lang => lang,
@@ -298,7 +298,7 @@ fn is_unit_extension(ext: &str) -> bool {
 	SYSTEMD_UNIT_EXTENSIONS.contains(&ext)
 }
 
-fn interpreted(first_line: &str) -> Option<Lang> {
+fn from_shebang(first_line: &str) -> Option<Lang> {
 	let shebang = first_line.strip_prefix("#!")?;
 	let interpreter = shebang.rsplit('/').next()?.split_whitespace().last()?;
 	match interpreter {
