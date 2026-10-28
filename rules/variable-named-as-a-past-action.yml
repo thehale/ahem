@@ -1,0 +1,114 @@
+# Copyright (c) 2026 Joseph Hale
+# SPDX-License-Identifier: MPL-2.0
+
+id: variable-named-as-a-past-action
+severity: hint
+message: >-
+  Variables should be named for what they hold. For example: thing, things,
+  is_thing.
+rule:
+  all:
+    - kind: identifier
+    - all: &past
+        - regex: "^_?[a-z]{2,}[a-df-z]ed$"
+        - not:
+            regex: "^_?(embed|shred|hundred|kindred|sacred|naked|wicked|wretched|rugged|ragged|jagged|beloved|learned|expected)$"
+        - not:
+            regex: "^_?un[a-z]"
+    - any:
+        - inside:
+            field: name
+            kind: variable_declarator
+        - inside:
+            kind: formal_parameters
+        - inside:
+            field: parameter
+            kind: arrow_function
+languages:
+  JavaScript:
+    message: &camel >-
+      Variables should be named for what they hold. For example: thing,
+      things, isThing.
+  Bash:
+    all:
+      - kind: variable_name
+      - all: *past
+      - inside:
+          field: name
+          kind: variable_assignment
+  Python:
+    all:
+      - kind: identifier
+      - all: *past
+      - any:
+          - inside:
+              field: left
+              kind: assignment
+          - inside:
+              field: left
+              kind: for_statement
+          - inside:
+              kind: parameters
+          - inside:
+              kind: typed_parameter
+          - inside:
+              field: name
+              kind: default_parameter
+          - inside:
+              field: name
+              kind: typed_default_parameter
+  Ruby:
+    message: >-
+      Variables should be named for what they hold. For example: thing,
+      things, thing?.
+    all:
+      - kind: identifier
+      - all: *past
+      - any:
+          - inside:
+              field: left
+              kind: assignment
+          - inside:
+              field: pattern
+              kind: for
+          - inside:
+              kind: method_parameters
+          - inside:
+              kind: block_parameters
+          - inside:
+              field: name
+              kind: optional_parameter
+  Rust:
+    all:
+      - kind: identifier
+      - all: *past
+      - any:
+          - inside:
+              field: pattern
+              kind: let_declaration
+          - inside:
+              field: pattern
+              kind: parameter
+          - inside:
+              kind: closure_parameters
+          - inside:
+              field: pattern
+              kind: for_expression
+  TypeScript:
+    message: *camel
+    all:
+      - kind: identifier
+      - all: *past
+      - any:
+          - inside:
+              field: name
+              kind: variable_declarator
+          - inside:
+              field: pattern
+              kind: required_parameter
+          - inside:
+              field: pattern
+              kind: optional_parameter
+          - inside:
+              field: parameter
+              kind: arrow_function

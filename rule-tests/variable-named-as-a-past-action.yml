@@ -1,0 +1,69 @@
+# Copyright (c) 2026 Joseph Hale
+# SPDX-License-Identifier: MPL-2.0
+
+Bash:
+  invalid:
+    - "loaded=1"
+    - "local reviewed=\"$1\""
+  valid:
+    - "is_loaded=1"
+    - "local paths=\"$1\""
+    - "seed=42"
+    - "expected=\"$(cat golden.txt)\""
+JavaScript:
+  invalid:
+    - "const reviewed = review(paths);"
+    - "function f(parsed) {}"
+    - "items.map(added => added.name);"
+  valid:
+    - "const reviewedPaths = review(paths);"
+    - "const isLoaded = true;"
+    - "function f(paths) {}"
+    - "const seed = 42;"
+    - "const expected = [1, 2];"
+Python:
+  invalid:
+    - "parsed = parse(text)"
+    - |
+      for added in lines:
+          pass
+    - |
+      def f(matched):
+          pass
+  valid:
+    - "tree = parse(text)"
+    - "is_loaded = True"
+    - "expected = [1, 2]"
+    - |
+      def f(paths):
+          pass
+Ruby:
+  invalid:
+    - "parsed = parse(text)"
+    - "items.each { |added| added.save }"
+    - "def f(matched); end"
+  valid:
+    - "tree = parse(text)"
+    - "items.each { |item| item.save }"
+    - "def f(paths); end"
+    - "expected = [1, 2]"
+    - "def track(added: [], removed: []); end"
+Rust:
+  invalid:
+    - "fn f() { let reviewed = review(paths); }"
+    - "fn f() { v.iter().find(|added| added.is_ready()); }"
+    - "fn f(parsed: Tree) {}"
+  valid:
+    - "fn f() { let reviewed_paths = review(paths); }"
+    - "fn f() { v.iter().find(|lang| lang.is_ready()); }"
+    - "fn f(tree: Tree) {}"
+    - "fn parsed() {}"
+    - "fn f() { let expected = vec![1, 2]; }"
+TypeScript:
+  invalid:
+    - "const reviewed = review(paths);"
+    - "function f(parsed: Tree) {}"
+  valid:
+    - "const reviewedPaths = review(paths);"
+    - "function f(tree: Tree) {}"
+    - "const expected = [1, 2];"
