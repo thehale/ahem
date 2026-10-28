@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Joseph Hale
 // SPDX-License-Identifier: MPL-2.0
 
-use crate::lang::{Added, Lang};
+use crate::lang::Lang;
 use ast_grep_core::Node;
 use ast_grep_core::matcher::KindMatcher;
 use ast_grep_core::tree_sitter::{LanguageExt, StrDoc, TSRange};
@@ -15,8 +15,8 @@ struct DocComment {
 	doc: Lang,
 }
 
-const JSDOC: Lang = Lang::Added(Added::JsDoc);
-const JAVADOC: Lang = Lang::Added(Added::JavaDoc);
+const JSDOC: Lang = Lang::JsDoc;
+const JAVADOC: Lang = Lang::JavaDoc;
 
 const DOC_COMMENTS: &[DocComment] = &[
 	DocComment {
@@ -50,7 +50,7 @@ const DOC_COMMENTS: &[DocComment] = &[
 		doc: JAVADOC,
 	},
 	DocComment {
-		host: Lang::Added(Added::GoTmpl),
+		host: Lang::GoTmpl,
 		kind: "comment",
 		opener: "/*",
 		doc: JSDOC,
@@ -65,7 +65,7 @@ pub fn regions<L: LanguageExt>(
 	let mut regions = find_doc_comments(host, &root);
 	regions.extend(match host {
 		Lang::Builtin(SupportLang::Html) => SupportLang::Html.extract_injections(root),
-		Lang::Added(Added::GoTmpl) => text(&root, markup),
+		Lang::GoTmpl => text(&root, markup),
 		Lang::Builtin(SupportLang::Markdown) => fences(&root),
 		_ => vec![],
 	});

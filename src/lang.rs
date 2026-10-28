@@ -46,58 +46,13 @@ const SYSTEMD_UNIT_EXTENSIONS: &[&str] = &[
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
-pub enum Added {
+pub enum Lang {
+	Builtin(SupportLang),
 	GoTmpl,
 	Ini,
 	JavaDoc,
 	JsDoc,
 	Toml,
-}
-
-impl Added {
-	const ALL: [Added; 5] = [
-		Added::GoTmpl,
-		Added::Ini,
-		Added::JavaDoc,
-		Added::JsDoc,
-		Added::Toml,
-	];
-
-	fn name(&self) -> &'static str {
-		match self {
-			Added::GoTmpl => "gotmpl",
-			Added::Ini => "Ini",
-			Added::JavaDoc => "javadoc",
-			Added::JsDoc => "jsdoc",
-			Added::Toml => "Toml",
-		}
-	}
-
-	fn is_for(&self, path: &Path) -> bool {
-		match self {
-			Added::GoTmpl => path.extension().is_some_and(|ext| ext == "gotmpl"),
-			Added::Ini => is_systemd_unit(path),
-			Added::JavaDoc => false,
-			Added::JsDoc => false,
-			Added::Toml => path.extension().is_some_and(|ext| ext == "toml"),
-		}
-	}
-
-	fn parser(&self) -> LanguageFn {
-		match self {
-			Added::GoTmpl => GOTMPL,
-			Added::Ini => tree_sitter_ini::LANGUAGE,
-			Added::JavaDoc => tree_sitter_javadoc::LANGUAGE,
-			Added::JsDoc => tree_sitter_jsdoc::LANGUAGE,
-			Added::Toml => TOML,
-		}
-	}
-}
-
-#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
-pub enum Lang {
-	Builtin(SupportLang),
-	Added(Added),
 }
 
 impl Lang {
@@ -108,7 +63,7 @@ impl Lang {
 			.copied()
 			.map(Lang::Builtin)
 			.collect();
-		langs.extend(Added::ALL.iter().copied().map(Lang::Added));
+		langs.extend([Lang::GoTmpl, Lang::Ini, Lang::JavaDoc, Lang::JsDoc, Lang::Toml]);
 		langs
 	}
 
@@ -119,7 +74,7 @@ impl Lang {
 
 	pub fn markup(path: &Path) -> Option<Lang> {
 		let inner = match Lang::from_path(path) {
-			Some(Lang::Added(Added::GoTmpl)) => path.with_extension(""),
+			Some(Lang::GoTmpl) => path.with_extension(""),
 			_ => path.to_path_buf(),
 		};
 		match inner.extension() {
@@ -129,23 +84,32 @@ impl Lang {
 	}
 
 	pub fn from_name(name: &str) -> Option<Lang> {
-		let added = Added::ALL
-			.iter()
-			.find(|added| added.name().eq_ignore_ascii_case(name));
-		let builtin = || {
-			SupportLang::from_str(name)
-				.ok()
-				.filter(|lang| !UNSHIPPED.contains(lang))
-		};
-		added
-			.map(|added| Lang::Added(*added))
-			.or_else(|| builtin().map(Lang::Builtin))
+		Lang::all()
+			.into_iter()
+			.find(|lang| lang.is_named(name))
 			.or_else(|| Lang::from_path(Path::new("named").with_extension(name)))
+	}
+
+	fn is_named(&self, name: &str) -> bool {
+		match self {
+			Lang::Builtin(lang) => SupportLang::from_str(name).is_ok_and(|named| named == *lang),
+			_ => self.to_string().eq_ignore_ascii_case(name),
+		}
+	}
+
+	fn is_language_of(&self, path: &Path) -> bool {
+		match self {
+			Lang::Builtin(lang) => SupportLang::from_path(path) == Some(*lang),
+			Lang::GoTmpl => path.extension().is_some_and(|ext| ext == "gotmpl"),
+			Lang::Ini => is_systemd_unit(path),
+			Lang::JavaDoc | Lang::JsDoc => false,
+			Lang::Toml => path.extension().is_some_and(|ext| ext == "toml"),
+		}
 	}
 
 	fn detect_template(self, source: &str) -> Lang {
 		match self {
-			Lang::Builtin(SupportLang::Html) if is_go_template(source) => Lang::Added(Added::GoTmpl),
+			Lang::Builtin(SupportLang::Html) if is_go_template(source) => Lang::GoTmpl,
 			lang => lang,
 		}
 	}
@@ -167,7 +131,11 @@ impl fmt::Display for Lang {
 	fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
 		match self {
 			Lang::Builtin(lang) => write!(f, "{lang:?}"),
-			Lang::Added(added) => write!(f, "{}", added.name()),
+			Lang::GoTmpl => write!(f, "gotmpl"),
+			Lang::Ini => write!(f, "Ini"),
+			Lang::JavaDoc => write!(f, "javadoc"),
+			Lang::JsDoc => write!(f, "jsdoc"),
+			Lang::Toml => write!(f, "Toml"),
 		}
 	}
 }
@@ -183,18 +151,17 @@ impl FromStr for Lang {
 	type Err = String;
 
 	fn from_str(name: &str) -> Result<Self, Self::Err> {
-		if let Some(added) = Added::ALL.iter().find(|added| added.name() == name) {
-			return Ok(Lang::Added(*added));
+		if let Some(lang) = Lang::all().into_iter().find(|lang| lang.to_string() == name) {
+			return Ok(lang);
 		}
 		let lang = SupportLang::from_str(name).map_err(|error| error.to_string())?;
-		if UNSHIPPED.contains(&lang) {
-			return Err(format!("{name} is not shipped, see UNSHIPPED in src/lang.rs"));
+		match UNSHIPPED.contains(&lang) {
+			true => Err(format!("{name} is not shipped, see UNSHIPPED in src/lang.rs")),
+			false => Err(format!(
+				"{name} is spelled {} everywhere else",
+				Lang::Builtin(lang)
+			)),
 		}
-		let canonical = Lang::Builtin(lang);
-		if canonical.to_string() != name {
-			return Err(format!("{name} is spelled {canonical} everywhere else"));
-		}
-		Ok(canonical)
 	}
 }
 
@@ -202,47 +169,41 @@ impl Language for Lang {
 	fn kind_to_id(&self, kind: &str) -> u16 {
 		match self {
 			Lang::Builtin(lang) => lang.kind_to_id(kind),
-			Lang::Added(_) => self.get_ts_language().id_for_node_kind(kind, NAMED_NODE),
+			_ => self.get_ts_language().id_for_node_kind(kind, NAMED_NODE),
 		}
 	}
 
 	fn field_to_id(&self, field: &str) -> Option<u16> {
 		match self {
 			Lang::Builtin(lang) => lang.field_to_id(field),
-			Lang::Added(_) => self.get_ts_language().field_id_for_name(field).map(|id| id.get()),
+			_ => self.get_ts_language().field_id_for_name(field).map(|id| id.get()),
 		}
 	}
 
 	fn meta_var_char(&self) -> char {
 		match self {
 			Lang::Builtin(lang) => lang.meta_var_char(),
-			Lang::Added(_) => '$',
+			_ => '$',
 		}
 	}
 
 	fn expando_char(&self) -> char {
 		match self {
 			Lang::Builtin(lang) => lang.expando_char(),
-			Lang::Added(_) => '_',
+			_ => '_',
 		}
 	}
 
 	fn pre_process_pattern<'q>(&self, query: &'q str) -> Cow<'q, str> {
 		match self {
 			Lang::Builtin(lang) => lang.pre_process_pattern(query),
-			Lang::Added(_) => Cow::Borrowed(query),
+			_ => Cow::Borrowed(query),
 		}
 	}
 
 	fn from_path<P: AsRef<Path>>(path: P) -> Option<Self> {
 		let path = path.as_ref();
-		let added = Added::ALL.iter().find(|added| added.is_for(path));
-		if let Some(added) = added {
-			return Some(Lang::Added(*added));
-		}
-		SupportLang::from_path(path)
-			.filter(|lang| !UNSHIPPED.contains(lang))
-			.map(Lang::Builtin)
+		Lang::all().into_iter().find(|lang| lang.is_language_of(path))
 	}
 
 	fn build_pattern(&self, builder: &PatternBuilder) -> Result<Pattern, PatternError> {
@@ -254,7 +215,11 @@ impl LanguageExt for Lang {
 	fn get_ts_language(&self) -> TSLanguage {
 		match self {
 			Lang::Builtin(lang) => lang.get_ts_language(),
-			Lang::Added(added) => added.parser().into(),
+			Lang::GoTmpl => GOTMPL.into(),
+			Lang::Ini => tree_sitter_ini::LANGUAGE.into(),
+			Lang::JavaDoc => tree_sitter_javadoc::LANGUAGE.into(),
+			Lang::JsDoc => tree_sitter_jsdoc::LANGUAGE.into(),
+			Lang::Toml => TOML.into(),
 		}
 	}
 
@@ -320,7 +285,7 @@ mod tests {
 			Path::new("menu.html"),
 			"{{- range .Pages }}<a>{{ .Title }}</a>{{ end -}}",
 		);
-		assert_eq!(lang, Some(Lang::Added(Added::GoTmpl)));
+		assert_eq!(lang, Some(Lang::GoTmpl));
 	}
 
 	#[test]
@@ -329,7 +294,7 @@ mod tests {
 			Path::new("comment.html"),
 			r#"{{ print "<!-- " (.Get 0) " -->" | safeHTML }}"#,
 		);
-		assert_eq!(lang, Some(Lang::Added(Added::GoTmpl)));
+		assert_eq!(lang, Some(Lang::GoTmpl));
 	}
 
 	#[test]
@@ -368,42 +333,42 @@ mod tests {
 	#[test]
 	fn reads_a_service_file_as_ini() {
 		let lang = Lang::from_path(Path::new("x.service"));
-		assert_eq!(lang, Some(Lang::Added(Added::Ini)));
+		assert_eq!(lang, Some(Lang::Ini));
 	}
 
 	#[test]
 	fn reads_a_units_override_conf_as_ini() {
 		let lang = Lang::from_path(Path::new("foo.service.d/override.conf"));
-		assert_eq!(lang, Some(Lang::Added(Added::Ini)));
+		assert_eq!(lang, Some(Lang::Ini));
 	}
 
 	#[test]
 	fn reads_a_targets_override_conf_as_ini() {
 		let lang = Lang::from_path(Path::new("sockets.target.d/x.conf"));
-		assert_eq!(lang, Some(Lang::Added(Added::Ini)));
+		assert_eq!(lang, Some(Lang::Ini));
 	}
 
 	#[test]
 	fn leaves_a_bare_conf_file_unread() {
 		let lang = Lang::from_path(Path::new("x.conf"));
-		assert_ne!(lang, Some(Lang::Added(Added::Ini)));
+		assert_ne!(lang, Some(Lang::Ini));
 	}
 
 	#[test]
 	fn leaves_a_dot_ini_file_unread() {
 		let lang = Lang::from_path(Path::new("x.ini"));
-		assert_ne!(lang, Some(Lang::Added(Added::Ini)));
+		assert_ne!(lang, Some(Lang::Ini));
 	}
 
 	#[test]
 	fn leaves_a_conf_under_an_unrelated_d_directory_unread() {
 		let lang = Lang::from_path(Path::new("/etc/sudoers.d/x.conf"));
-		assert_ne!(lang, Some(Lang::Added(Added::Ini)));
+		assert_ne!(lang, Some(Lang::Ini));
 	}
 
 	#[test]
 	fn leaves_a_conf_under_a_plain_conf_d_directory_unread() {
 		let lang = Lang::from_path(Path::new("conf.d/x.conf"));
-		assert_ne!(lang, Some(Lang::Added(Added::Ini)));
+		assert_ne!(lang, Some(Lang::Ini));
 	}
 }
