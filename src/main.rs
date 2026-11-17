@@ -102,17 +102,23 @@ fn paths(args: &[String]) -> impl Iterator<Item = &str> {
 }
 
 fn run(action: impl Fn(&[Rule]) -> usize) -> i32 {
-	let rules = match rules::compile() {
-		Ok(rules) => rules,
-		Err(error) => {
-			eprintln!("ahem: {error}");
-			return 2;
-		}
-	};
-	match action(&rules) {
-		0 => 0,
-		_ => 1,
+	match rules::compile() {
+		Ok(rules) => match action(&rules) {
+			0 => 0,
+			_ => 1,
+		},
+		Err(error) => crash(&error),
 	}
+}
+
+fn crash(error: &str) -> i32 {
+	eprintln!(
+		"ahem: the rules built into {} {} do not compile, which is a bug in ahem: {error}\nReport it at {}/issues",
+		env!("CARGO_PKG_NAME"),
+		env!("CARGO_PKG_VERSION"),
+		env!("CARGO_PKG_REPOSITORY")
+	);
+	1
 }
 
 fn list(rules: &[Rule]) {
