@@ -7,12 +7,14 @@ mod diff;
 mod hook;
 mod inject;
 mod lang;
+mod pipe;
 mod remark;
 mod rules;
 mod say;
 mod verify;
 
 use lang::Lang;
+use pipe::require_pipe;
 use rules::Rule;
 use say::say;
 
@@ -58,8 +60,17 @@ fn checking<'a>(command: &'a str, rest: &'a [String]) -> (&'a str, &'a [String])
 fn dispatch(command: &str, rest: &[String]) -> i32 {
 	match command {
 		"check" => run(|rules| check::check(rules, rest)),
+		"--diff" if rest.first().is_some_and(|source| source == "-") => require_pipe(
+			"check --diff - reads a unified diff",
+			"git diff | ahem check --diff -",
+			|| run(|rules| diff::check(rules, rest)),
+		),
 		"--diff" => run(|rules| diff::check(rules, rest)),
-		"--hook" => run(hook::hook),
+		"--hook" => require_pipe(
+			"check --hook reads a tool-use payload",
+			"ahem check --hook < payload.json",
+			|| run(hook::hook),
+		),
 		named if named.starts_with("--diff=") => run(|rules| diff::check_file(rules, named, rest)),
 		"test" => run(verify::verify),
 		"rules" => run(|rules| {
