@@ -54,7 +54,9 @@ fn list_untracked() -> Vec<String> {
 }
 
 fn report_no_repository() -> usize {
-	eprintln!("ahem: no git repository here to read a diff from");
+	eprintln!(
+		"ahem: no git repository here to read a diff from; run it inside one, or pipe a diff in, as in `git show HEAD | ahem check --diff -`"
+	);
 	1
 }
 
