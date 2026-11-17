@@ -16,7 +16,7 @@ use lang::Lang;
 use rules::Rule;
 use say::say;
 
-const COMMANDS: &[&str] = &["check", "rules", "languages", "test"];
+const COMMANDS: &[&str] = &["check", "rules", "languages", "test", "help", "version"];
 
 fn main() {
 	let args: Vec<String> = std::env::args().skip(1).collect();
@@ -68,7 +68,7 @@ fn dispatch(command: &str, rest: &[String]) -> i32 {
 			}
 			0
 		}
-		"--version" => version(),
+		"--version" | "version" => version(),
 		"--help" | "-h" | "help" => help(),
 		unknown => usage(unknown),
 	}
@@ -153,8 +153,8 @@ fn manual() -> String {
   languages      list the grammars linked into this binary, and the languages
                  each nested grammar is read inside
   test           run every rule against its own snippets
-  --version      print the version
-  --help         print this message",
+  version        print the version, as --version does
+  help           print this message, as --help does",
 		env!("CARGO_PKG_NAME")
 	)
 }
@@ -166,5 +166,11 @@ mod tests {
 	#[test]
 	fn refuses_an_unknown_option_as_misuse() {
 		assert_eq!(dispatch("--bogus", &[]), 2);
+	}
+
+	#[test]
+	fn reads_help_and_version_as_commands_rather_than_paths() {
+		assert_eq!(split(&["help".to_string()]).0, "help");
+		assert_eq!(split(&["version".to_string()]).0, "version");
 	}
 }
