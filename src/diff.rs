@@ -22,8 +22,7 @@ pub fn check(rules: &[Rule], args: &[String]) -> usize {
 	}
 }
 
-pub fn check_file(rules: &[Rule], flag: &str, paths: &[String]) -> usize {
-	let source = flag.trim_start_matches("--diff=");
+pub fn check_file(rules: &[Rule], source: &str, paths: &[String]) -> usize {
 	match std::fs::read_to_string(source) {
 		Ok(patch) => examine(rules, &touched_files(&patch), paths),
 		Err(error) => report_read_error(source, error),

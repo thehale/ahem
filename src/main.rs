@@ -8,6 +8,7 @@ mod hook;
 mod inject;
 mod lang;
 mod pipe;
+mod present;
 mod remark;
 mod rules;
 mod say;
@@ -15,8 +16,10 @@ mod verify;
 
 use lang::Lang;
 use pipe::require_pipe;
+use present::present;
 use rules::Rule;
 use say::say;
+use std::iter::once;
 
 const COMMANDS: &[&str] = &["check", "rules", "languages", "test", "help", "version"];
 
@@ -59,19 +62,24 @@ fn checking<'a>(command: &'a str, rest: &'a [String]) -> (&'a str, &'a [String])
 
 fn dispatch(command: &str, rest: &[String]) -> i32 {
 	match command {
-		"check" => run(|rules| check::check(rules, rest)),
+		"check" => present(paths(rest), || run(|rules| check::check(rules, rest))),
 		"--diff" if rest.first().is_some_and(|source| source == "-") => require_pipe(
 			"check --diff - reads a unified diff",
 			"git diff | ahem check --diff -",
-			|| run(|rules| diff::check(rules, rest)),
+			|| present(paths(rest), || run(|rules| diff::check(rules, rest))),
 		),
-		"--diff" => run(|rules| diff::check(rules, rest)),
+		"--diff" => present(paths(rest), || run(|rules| diff::check(rules, rest))),
 		"--hook" => require_pipe(
 			"check --hook reads a tool-use payload",
 			"ahem check --hook < payload.json",
 			|| run(hook::hook),
 		),
-		named if named.starts_with("--diff=") => run(|rules| diff::check_file(rules, named, rest)),
+		named if named.starts_with("--diff=") => {
+			let diff = named.trim_start_matches("--diff=");
+			present(once(diff).chain(paths(rest)), || {
+				run(|rules| diff::check_file(rules, diff, rest))
+			})
+		}
 		"test" => run(verify::verify),
 		"rules" => run(|rules| {
 			list(rules);
@@ -87,6 +95,10 @@ fn dispatch(command: &str, rest: &[String]) -> i32 {
 		"--help" | "-h" | "help" => help(),
 		unknown => usage(unknown),
 	}
+}
+
+fn paths(args: &[String]) -> impl Iterator<Item = &str> {
+	args.iter().map(String::as_str)
 }
 
 fn run(action: impl Fn(&[Rule]) -> usize) -> i32 {
