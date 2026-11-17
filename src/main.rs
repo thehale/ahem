@@ -70,7 +70,7 @@ fn dispatch(command: &str, rest: &[String]) -> i32 {
 		}
 		"--version" => version(),
 		"--help" | "-h" | "help" => help(),
-		_ => usage(),
+		unknown => usage(unknown),
 	}
 }
 
@@ -132,9 +132,9 @@ fn help() -> i32 {
 	0
 }
 
-fn usage() -> i32 {
-	eprintln!("{}", manual());
-	1
+fn usage(unknown: &str) -> i32 {
+	eprintln!("ahem: {unknown} is not a command or option ahem knows; run `ahem --help` to list them");
+	2
 }
 
 fn manual() -> String {
@@ -157,4 +157,14 @@ fn manual() -> String {
   --help         print this message",
 		env!("CARGO_PKG_NAME")
 	)
+}
+
+#[cfg(test)]
+mod tests {
+	use super::*;
+
+	#[test]
+	fn refuses_an_unknown_option_as_misuse() {
+		assert_eq!(dispatch("--bogus", &[]), 2);
+	}
 }
