@@ -28,11 +28,14 @@ fn main() {
 }
 
 fn has_help_flag(args: &[String]) -> bool {
-	args.iter().any(|arg| arg == "--help" || arg == "-h")
+	args.iter()
+		.take_while(|arg| *arg != "--")
+		.any(|arg| arg == "--help" || arg == "-h")
 }
 
 fn split(args: &[String]) -> (&str, &[String]) {
 	match args.split_first() {
+		Some((ended, rest)) if ended == "--" => ("check", rest),
 		Some((command, rest)) if command == "check" => checking(command, rest),
 		Some((command, rest)) if is_command(command) => (command.as_str(), rest),
 		Some(_) => ("check", args),
@@ -46,6 +49,7 @@ fn is_command(command: &str) -> bool {
 
 fn checking<'a>(command: &'a str, rest: &'a [String]) -> (&'a str, &'a [String]) {
 	match rest.split_first() {
+		Some((ended, tail)) if ended == "--" => (command, tail),
 		Some((flag, tail)) if flag.starts_with("--") => (flag.as_str(), tail),
 		_ => (command, rest),
 	}
@@ -172,5 +176,13 @@ mod tests {
 	fn reads_help_and_version_as_commands_rather_than_paths() {
 		assert_eq!(split(&["help".to_string()]).0, "help");
 		assert_eq!(split(&["version".to_string()]).0, "version");
+	}
+
+	#[test]
+	fn reads_everything_after_a_double_dash_as_a_path() {
+		let args = ["check", "--", "--help"].map(String::from);
+
+		assert_eq!(split(&args), ("check", &args[2..]));
+		assert!(!has_help_flag(&args));
 	}
 }
