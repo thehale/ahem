@@ -187,8 +187,22 @@ fn manual() -> String {
                  each nested grammar is read inside
   test           run every rule against its own snippets
   version        print the version, as --version does
-  help           print this message, as --help does",
-		env!("CARGO_PKG_NAME")
+  help           print this message, as --help does
+
+examples:
+  ahem check src/session.js            check one file
+  ahem check --diff                    check what is not yet committed
+  git show HEAD | ahem check --diff -  check the lines a commit changed
+
+exit status:
+  0  nothing found
+  1  findings, or a file or diff that could not be read
+  2  an unknown option, or stdin left at a terminal where input is expected
+  4  a named path or diff file that does not exist
+
+More at {}#readme",
+		env!("CARGO_PKG_NAME"),
+		env!("CARGO_PKG_REPOSITORY")
 	)
 }
 

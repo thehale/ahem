@@ -29,7 +29,14 @@ src/session.js:3: A condition already is the value these branches return. Return
 ```
 
 A path can be a file or a directory, and several can be given at once. The exit
-status is 1 while anything is reported, so a review step can gate on it.
+status says what happened, so a review step can gate on it:
+
+| Status | Meaning                                                                |
+| ------ | ---------------------------------------------------------------------- |
+| 0      | nothing found                                                          |
+| 1      | findings, or a file or diff that could not be read                     |
+| 2      | an unknown option, or stdin left at a terminal where input is expected |
+| 4      | a named path or diff file that does not exist                          |
 
 To read a change rather than a file, hand it a diff. Findings are confined to
 the lines it covers, so work somebody else left behind stays out of the way.
