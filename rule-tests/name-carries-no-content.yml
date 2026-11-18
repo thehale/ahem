@@ -4,8 +4,18 @@
 Bash:
   invalid:
     - "data=1"
+    - "[ \"$output\" = hi ]"
+    - |
+      @test "greets" {
+        data=1
+      }
   valid:
     - "attempts=1"
+    - |
+      @test "greets" {
+        run greet
+        [ "$output" = hi ]
+      }
 C:
   invalid:
     - "int data = 1;"

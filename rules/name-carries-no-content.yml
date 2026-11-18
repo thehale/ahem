@@ -27,6 +27,15 @@ languages:
   Bash:
     kind: variable_name
     any: *contentless
+    except:
+      regex: "^output$"
+      inside:
+        kind: program
+        stopBy: end
+        has:
+          kind: command_name
+          regex: "^@test$"
+          stopBy: end
   Kotlin:
     kind: simple_identifier
     any: *contentless
