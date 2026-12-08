@@ -62,6 +62,15 @@ have caught, so the decision rests on the evidence.
    build, and a language with snippets and no block gets the generic matcher.
 3. `cargo build --release`, then `target/release/ahem test`, then `bin/ci`.
 
+## Snippets
+
+A snippet shows the shape the rule judges and gets out of the way otherwise,
+so a reader sees only what the rule sees. Write it generic, never lifted from
+real code and never fake, and name each part for its role in the shape. A
+flagged snippet and its rewrite differ only where the fix changes the shape.
+A valid snippet pins a boundary no other snippet pins, in code we would
+endorse. Where no such code shows a boundary, the case stays undefined.
+
 ## The matcher
 
 Read the tree before writing it: `cargo run --example ast -- LANGUAGE PATH`.
@@ -98,8 +107,8 @@ Narrow inside the matcher when the false positive is a shape. `Ok(false)` is a
 constructor rather than a flag, so the Rust block walks up to the
 `call_expression` and excludes `Ok`, `Err` and `Some`. That narrowing does not
 carry to another language, because Kotlin reaches its callee through a
-`navigation_expression`. Every narrowing earns a `valid:` snippet, or the next
-edit quietly undoes it.
+`navigation_expression`. Every narrowing earns a `valid:` snippet wherever
+code we would endorse can show it, or the next edit quietly undoes it.
 
 `except:` answers the other case, where the match reads the syntax correctly
 and the intent wrongly. Its entries are lint directives — `shellcheck`,
@@ -121,10 +130,11 @@ never matched. The message now names where it stops.
 
 A person reads the message too, so it has to be obvious on a first reading
 without the matcher beside it. Say what the code does and what to write
-instead, in the words the code's own reader would use. Terms from compilers or
-from the matcher, such as a callee or a node, make the reader translate before
-they can act. Keep it to a few short declarative sentences, since a finding
-that argues its case at length gets skimmed.
+instead, in the words the code's own reader would use. Where a shape has more
+than one fix, give the principle rather than one remedy. Terms from compilers
+or from the matcher, such as a callee or a node, make the reader translate
+before they can act. Keep it to a few short declarative sentences, since a
+finding that argues its case at length gets skimmed.
 
 Open with the principle to follow, stated as what to do. A message that opens
 on what is wrong leaves the reader to work out what right looks like. Give
