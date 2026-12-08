@@ -17,14 +17,14 @@ setup() {
 
 	ORIGIN="${BATS_TEST_TMPDIR:?}/origin.git"
 
-	mkdir --parents "$BATS_TEST_TMPDIR/work"
+	mkdir -p "$BATS_TEST_TMPDIR/work"
 	cd "$BATS_TEST_TMPDIR/work"
 	unpublishable
 	release_history
 }
 
 unpublishable() {
-	mkdir --parents "$BATS_TEST_TMPDIR/stub"
+	mkdir -p "$BATS_TEST_TMPDIR/stub"
 	printf '#!/usr/bin/env bash\necho "the tests do not publish" >&2\nexit 1\n' >"$BATS_TEST_TMPDIR/stub/cargo"
 	chmod +x "$BATS_TEST_TMPDIR/stub/cargo"
 }
@@ -32,8 +32,7 @@ unpublishable() {
 release_history() {
 	git init --quiet --initial-branch main .
 	git remote add origin "$ORIGIN"
-	cp "$REPO/Cargo.toml" Cargo.toml
-	sed --in-place "s%^repository = .*%repository = \"${ORIGIN%.git}\"%" Cargo.toml
+	sed "s%^repository = .*%repository = \"${ORIGIN%.git}\"%" "$REPO/Cargo.toml" >Cargo.toml
 	checks "exit 0"
 	git add -A
 	commit "first"
@@ -41,7 +40,7 @@ release_history() {
 }
 
 checks() {
-	mkdir --parents bin
+	mkdir -p bin
 	printf '#!/usr/bin/env bash\n%s\n' "$1" >bin/ci
 	chmod +x bin/ci
 }
@@ -55,7 +54,7 @@ tag() {
 }
 
 version() {
-	sed --quiet --regexp-extended 's%^version = "(.*)"%\1%p' Cargo.toml | head --lines 1
+	sed -n -E 's%^version = "(.*)"%\1%p' Cargo.toml | head -n 1
 }
 
 serve() {

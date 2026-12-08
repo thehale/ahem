@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Copyright (c) 2026 Joseph Hale
+# SPDX-License-Identifier: MPL-2.0
+
+# Usage: bin/check/bats
+
+set -euo pipefail
+
+trap 'kill 0' INT
+filelike bats | BATS_TEST_TIMEOUT=10 xargs -P 8 -n 1 bats

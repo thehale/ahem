@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joseph Hale
 # SPDX-License-Identifier: MPL-2.0
 
-# Usage: bin/add-git-hooks
+# Usage: bin/prepare/add-git-hooks
 
 set -euo pipefail
 
@@ -11,11 +11,12 @@ HOOKS="bin/.hooks"
 main() {
 	if ! git rev-parse --git-dir &>/dev/null; then
 		echo "Not a git repository. Skipping hooks."
-		return 0
+	elif [[ ! -d "$HOOKS" ]]; then
+		echo "No hooks in $HOOKS. Skipping hooks."
+	else
+		git config core.hooksPath "$HOOKS"
+		echo "Hooks added from $HOOKS"
 	fi
-
-	git config core.hooksPath "$HOOKS"
-	echo "Hooks added from $HOOKS"
 }
 
 main "$@"

@@ -4,13 +4,18 @@
 
 set -euo pipefail
 
-if ! command -v mise &>/dev/null; then
-	echo "Installing mise..."
-	curl https://mise.run | sh
-fi
+case "$(uname -s)" in
+MINGW* | MSYS* | CYGWIN*)
+	source bin/windows/env
+	command -v mise &>/dev/null || source bin/windows/install-mise
+	;;
+*)
+	command -v mise &>/dev/null || source bin/unix/install-mise
+	;;
+esac
 
 mise trust
 mise install
 
-bin/add-git-hooks
-bin/link-agent-config
+bin/prepare/add-git-hooks
+bin/prepare/link-agent-config

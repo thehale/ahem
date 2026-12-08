@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# Copyright (c) 2026 Joseph Hale
+# SPDX-License-Identifier: MPL-2.0
+
+# Usage: filelike bash | bin/check/portable
+
+set -euo pipefail
+
+POSIX_TOOLS="awk|basename|cat|chmod|chown|cmp|comm|cp|cut|date|df|diff|dirname"
+POSIX_TOOLS="$POSIX_TOOLS|du|expr|find|grep|head|install|join|ln|ls|mkdir|mktemp"
+POSIX_TOOLS="$POSIX_TOOLS|mv|nl|paste|readlink|rm|rmdir|sed|seq|sort|split|stat"
+POSIX_TOOLS="$POSIX_TOOLS|tail|tee|touch|tr|uniq|wc|xargs"
+
+COMMAND_START="(^|[|;&(]|\\\$\\()[[:space:]]*"
+
+GNU_ONLY="$COMMAND_START($POSIX_TOOLS)( +-[^ -][^ ]*)* +--[a-z]"
+GNU_ONLY="$GNU_ONLY|find .*-printf|find .*-regextype|sed +(-[a-zA-Z]+ +)*-[a-zA-Z]*[si]\\b"
+GNU_ONLY="$GNU_ONLY|grep +(-[a-zA-Z]+ +)*-[a-zA-Z]*P\\b|date +-d\\b|stat +-c\\b"
+GNU_ONLY="$GNU_ONLY|xargs +(-[a-zA-Z]+ +)*-[a-zA-Z]*d\\b|cp +-T\\b|mv +-T\\b"
+
+NEWER_BASH='(declare|local|typeset) +-[a-zA-Z]*[Agn]|\b(mapfile|readarray|coproc)\b'
+NEWER_BASH="$NEWER_BASH"'|&>>|\|&|wait +-n\b|\[\[ +-v |\$\{[a-zA-Z_]+(,,?|\^\^?|@[a-zA-Z])\}'
+NEWER_BASH="$NEWER_BASH"'|\$\{[a-zA-Z_]+\[-[0-9]+\]\}|\$\{[a-zA-Z_]+//?[^}/]*/[^}]*\\/'
+
+NOT_IN_GIT_BASH="${COMMAND_START}rsync\\b"
+
+main() {
+	local files
+	files="$(select_files_but_self)"
+
+	local found=0
+	report "$files" "$GNU_ONLY" \
+		"These spellings are GNU's. A BSD userland, which is what macOS has, rejects them. Use the short option both accept." ||
+		found=1
+	report "$files" "$NEWER_BASH" \
+		"These need a bash newer than 3.2, which is the bash macOS runs these scripts with." ||
+		found=1
+	report "$files" "$NOT_IN_GIT_BASH" \
+		"Git Bash on Windows does not ship this tool. tar copies a tree on every machine." ||
+		found=1
+	return "$found"
+}
+
+select_files_but_self() {
+	local file
+	while IFS= read -r file; do
+		if [[ ! "$file" -ef "${BASH_SOURCE[0]}" ]]; then
+			echo "$file"
+		fi
+	done
+}
+
+report() {
+	local hits
+	hits="$(printf '%s\n' "$1" | xargs grep -HnE "$2" || true)"
+
+	if [[ -n "$hits" ]]; then
+		{
+			printf '%s\n' "$hits"
+			echo
+			echo "$3"
+			echo
+		} >&2
+		return 1
+	fi
+}
+
+main "$@"

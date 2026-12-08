@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Copyright (c) 2026 Joseph Hale
+# SPDX-License-Identifier: MPL-2.0
+
+# Usage: source bin/lib/tools
+
+PATH="$PATH:$HOME/.local/bin"
+
+if command -v mise >/dev/null 2>&1; then
+	eval "$(mise env --shell bash)"
+fi

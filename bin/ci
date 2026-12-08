@@ -2,91 +2,47 @@
 # Copyright (c) 2026 Joseph Hale
 # SPDX-License-Identifier: MPL-2.0
 
+# Usage: bin/ci [--fix] [--verbose] [--skips-are-failures]
+
 set -euo pipefail
 
-# shellcheck source=bin/lib/colors
-source "$(dirname "${BASH_SOURCE[0]}")/lib/colors"
-# shellcheck source=bin/lib/filelike
-source "$(dirname "${BASH_SOURCE[0]}")/lib/filelike"
-# shellcheck source=bin/lib/timing
-source "$(dirname "${BASH_SOURCE[0]}")/lib/timing"
+# shellcheck source=bin/lib/tools
+source "$(dirname "${BASH_SOURCE[0]}")/lib/tools"
 
-results=""
+[[ -n "${PREFLIGHT_RUN:-}" ]] || exec preflight run "$0" "$@"
 
-function main() {
-	local started
-	started="$(microseconds_since_epoch)"
+group "Bash" <<'BASH'
+	check "Shebang" "filelike bash | bin/check/shebang '#!/usr/bin/env bash'" \
+	          --fix "filelike bash | bin/check/shebang --fix '#!/usr/bin/env bash'"
+	check "Lint" "filelike bash | xargs shellcheck --external-sources"
+	check "Format" "filelike bash | xargs shfmt --diff" \
+	         --fix "filelike bash | xargs shfmt --write"
+	check "Order" "filelike bash | bashorder check" \
+	        --fix "filelike bash | bashorder check --fix"
+	check "Portability" "filelike bash bats | bin/check/portable"
+	check "Test" "bin/check/bats"
+BASH
 
-	if [[ "${1:-}" == "--fix" ]]; then
-		check "Bash: Shebang" "filelike bash | bin/shebang --fix '#!/usr/bin/env bash'"
-		check "Bash: Format" "filelike bash | xargs shfmt --write"
-		check "Bash: Order" "filelike bash | bashorder check --fix"
-		check "YAML: Format" "bin/yamlformat --fix"
-		check "Markdown: Lint" "bin/markdownlint --fix"
-		check "License" "bin/copyright --fix"
-		check "Rust: Format" "cargo fmt"
-	else
-		check "Bash: Shebang" "filelike bash | bin/shebang '#!/usr/bin/env bash'"
-		check "Bash: Syntax" "filelike bash | xargs -n1 bash -n"
-		check "Bash: Lint" "filelike bash | xargs shellcheck --external-sources"
-		check "Bash: Format" "filelike bash | xargs shfmt --diff"
-		check "Bash: Order" "filelike bash | bashorder check"
-		check "Bash: Portability" "filelike bash | bin/portable"
-		check "Bash: Test" "BATS_TEST_TIMEOUT=10 bats --recursive bin"
-		check "Actions: Lint" "actionlint"
-		check "Actions: Audit" "zizmor --quiet .github"
-		check "YAML: Format" "bin/yamlformat"
-		check "YAML: Lint" "filelike yaml | bin/yamllint"
-		check "Markdown: Lint" "bin/markdownlint"
-		check "License" "bin/copyright"
-		check "Secrets" "bin/secrets #--verbose"
-		check "Dependencies" "bin/dependencies"
+check "Actions: Lint" "actionlint"
+check "Actions: Audit" "zizmor --quiet .github"
+check "YAML: Format" "bin/check/yamlformat" \
+	--fix "bin/check/yamlformat --fix"
+check "YAML: Lint" "filelike yml yaml | bin/check/yamllint"
+check "Markdown: Lint" "bin/check/markdownlint" \
+	--fix "bin/check/markdownlint --fix"
+check "License" "bin/check/copyright" \
+	--fix "bin/check/copyright --fix"
+check "Secrets" "bin/check/secrets"
+check "Dependencies" "bin/check/dependencies"
 
-		check "Rust: Format" "cargo fmt --check"
-		check "Rust: Lint" "cargo clippy --all-targets -- --deny warnings"
-		check "Rust: Test" "cargo test --release"
-		check "Rust: Build" "cargo build --release"
-		check "Rules: Test" "target/release/ahem test"
-		check "Rules: Self" "target/release/ahem check src"
-	fi
+group "Rust" <<'RUST'
+	check "Format" "cargo fmt --check" \
+	        --fix "cargo fmt"
+	check "Lint" "cargo clippy --all-targets -- --deny warnings"
+	check "Test" "cargo test --release"
+RUST
 
-	summarize "$(elapsed "$started")"
-}
-
-function check() {
-	local exit_code=0
-	local name="$1"
-	local cmd="$2"
-
-	local started
-	started="$(microseconds_since_epoch)"
-
-	echo -e "\n$(yellow "==>") $(blue "$name") $(grey "$cmd")\n"
-	set +e
-	(eval "$cmd")
-	exit_code=$?
-	set -e
-
-	local outcome
-	if [ "$exit_code" -ne 0 ]; then
-		outcome="$(red "FAIL")"
-	else
-		outcome="$(green "PASS")"
-	fi
-	results+="$outcome $exit_code $(blue "$name") $(grey "$cmd") ($(elapsed "$started"))\n"
-}
-
-function summarize() {
-	local total="$1"
-
-	echo -e "\n$(yellow "==> Summary <==")\n\n$results$(yellow "TOTAL") ($total)\n"
-	if [[ "$results" == *"FAIL"* ]]; then
-		echo "Some checks failed. Please review the summary above."
-		exit 1
-	else
-		echo "All checks passed successfully!"
-		exit 0
-	fi
-}
-
-main "$@"
+group "Rules" <<'RULES'
+	check "Test" "cargo run --release --quiet -- test"
+	check "Self" "cargo run --release --quiet -- check src"
+RULES

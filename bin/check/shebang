@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joseph Hale
 # SPDX-License-Identifier: MPL-2.0
 
-# Usage: filelike bash | bin/shebang [--fix] '#!/usr/bin/env bash'
+# Usage: filelike bash | bin/check/shebang [--fix] '#!/usr/bin/env bash'
 
 set -euo pipefail
 
@@ -28,7 +28,7 @@ main() {
 }
 
 usage() {
-	echo "Usage: filelike bash | bin/shebang [--fix] '<shebang>'" >&2
+	echo "Usage: filelike bash | bin/check/shebang [--fix] '<shebang>'" >&2
 	exit 1
 }
 
@@ -40,7 +40,7 @@ find_wrong_shebangs() {
 	local file first
 	while IFS= read -r file; do
 		if [[ -f "$file" ]]; then
-			first="$(head -n 1 "$file" 2>/dev/null)"
+			IFS= read -r first <"$file" || true
 			case "$first" in
 			"$1") ;;
 			'#!'*) echo "$file" ;;

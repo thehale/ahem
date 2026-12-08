@@ -1,0 +1,19 @@
+# Short options every userland reads
+mkdir -p "$dir"
+
+# Long options to tools outside POSIX
+xargs shfmt --write
+xargs shellcheck --external-sources
+npm run --silent build -w web
+./gradlew --quiet :shared:assemble
+
+# Syntax bash 3.2 reads
+local x="$1"
+results+="x"
+cmd &>/dev/null
+echo "${#a[@]}"
+echo "${x//[.,]/}"
+echo "https://${url/://}"
+
+# A tool Git Bash lacks, named in a message
+echo "Install rsync first"

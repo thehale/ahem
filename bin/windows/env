@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Copyright (c) 2026 Joseph Hale
+# SPDX-License-Identifier: MPL-2.0
+
+# Usage: source bin/windows/env
+
+export MSYS=winsymlinks:nativestrict

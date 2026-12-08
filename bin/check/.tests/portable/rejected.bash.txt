@@ -1,0 +1,32 @@
+# Long options to POSIX tools
+mkdir --parents "$dir"
+ln --symbolic target link
+rm --recursive --force "$dir"
+mktemp --directory
+sed --quiet p file
+cut --fields 1 file
+grep --only-matching x file
+
+# Short options only GNU reads
+find . -printf '%f\n'
+sed -i s/a/b/ file
+grep -P x file
+date -d yesterday
+stat -c %s file
+
+# Syntax the bash 3.2 on macOS rejects or misreads
+declare -A map
+local -n ref=x
+mapfile -t lines
+readarray lines
+wait -n
+cmd &>>log
+[[ -v x ]]
+echo "${x,,}"
+echo "${x^^}"
+echo "${x@Q}"
+echo "${a[-1]}"
+echo "https://${url/:/\/}"
+
+# Tools Git Bash does not ship
+rsync -a src/ dest/
