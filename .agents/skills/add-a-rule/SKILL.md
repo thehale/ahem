@@ -81,7 +81,7 @@ in Kotlin, so a rule that counts children misses a level and matches nothing.
 A `kind:` rule reaches most grammars unchanged, which is why
 `comment-earns-nothing` overrides six of its twenty-eight languages. A
 `pattern:` rule is written in one language's syntax and holds almost nowhere
-else: `conditions-compose-into-a-value` overrides sixteen of seventeen. A
+else: `conditional-value-composition` overrides sixteen of seventeen. A
 pattern that is not a whole file on its own needs `context:` and `selector:`,
 as the C and Java overrides in `rules/condition-is-already-the-value.yml` do.
 
