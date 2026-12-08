@@ -3,189 +3,411 @@
 
 C:
   - invalid: |
-      int f(int a, int b) {
+      void run(int condition) {
+        int value = fallback;
+        if (condition) {
+          value = preferred;
+        }
+        printf("%d", value);
+      }
+    valid: |
+      void run(int condition) {
+        int value = condition ? preferred : fallback;
+        printf("%d", value);
+      }
+  - invalid: |
+      int compute(int condition) {
         int result = 0;
-        if (a != b) {
+        if (condition) {
           result = 1;
         }
         return result;
       }
     valid: |
-      int f(int a, int b) {
-        return a != b;
+      int compute(int condition) {
+        return condition;
+      }
+  - invalid: |
+      void run(int condition) {
+        int value = fallback;
+        if (condition) {
+          value = -value;
+        }
+        printf("%d", value);
+      }
+    valid: |
+      void run(int condition) {
+        int value = condition ? -fallback : fallback;
+        printf("%d", value);
       }
 Cpp:
   - invalid: |
-      int f(int a, int b) {
-        int result = 0;
-        if (a != b) {
-          result = 1;
+      void run(bool condition) {
+        int value = fallback;
+        if (condition) {
+          value = preferred;
         }
-        return result;
+        std::cout << value;
       }
-  - valid: |
-      bool f(int a, int b) {
-        return a != b;
-      }
-CSharp:
-  - invalid: |
-      class A {
-        int F(int a, int b) {
-          int result = 0;
-          if (a != b) {
-            result = 1;
-          }
-          return result;
-        }
-      }
-  - valid: |
-      class A {
-        bool F(int a, int b) {
-          return a != b;
-        }
-      }
-Dart:
-  - invalid: |
-      int f(int a, int b) {
-        var result = 0;
-        if (a != b) {
-          result = 1;
-        }
-        return result;
-      }
-  - valid: |
-      bool f(int a, int b) {
-        return a != b;
-      }
-Go:
-  - invalid: |
-      func f(a int, b int) bool {
-      	result := false
-      	if a != b {
-      		result = true
-      	}
-      	return result
+    valid: |
+      void run(bool condition) {
+        int value = condition ? preferred : fallback;
+        std::cout << value;
       }
   - invalid: |
-      func f(a int, b int) bool {
-      	result := true
-      	if a != b {
-      		result = false
-      	}
-      	return result
-      }
-  - invalid: |
-      func f(a int, b int) int {
-      	count := 0
-      	if a != b {
-      		count = 1
-      	}
-      	return count
-      }
-  - valid: |
-      func f(a int, b int) bool {
-      	return a != b
-      }
-Java:
-  - invalid: |
-      class A {
-        int f(int a, int b) {
-          int result = 0;
-          if (a != b) {
-            result = 1;
-          }
-          return result;
-        }
-      }
-  - valid: |
-      class A {
-        boolean f(int a, int b) {
-          return a != b;
-        }
-      }
-JavaScript:
-  - invalid: |
-      function f(a, b) {
-        let result = false;
-        if (a !== b) {
+      bool compute(bool condition) {
+        bool result = false;
+        if (condition) {
           result = true;
         }
         return result;
       }
+    valid: |
+      bool compute(bool condition) {
+        return condition;
+      }
   - invalid: |
-      function f(a, b) {
+      void run(bool condition) {
+        int value = fallback;
+        if (condition) {
+          value = -value;
+        }
+        std::cout << value;
+      }
+    valid: |
+      void run(bool condition) {
+        int value = condition ? -fallback : fallback;
+        std::cout << value;
+      }
+CSharp:
+  - invalid: |
+      class Example {
+        void Run(bool condition) {
+          int value = fallback;
+          if (condition) {
+            value = preferred;
+          }
+          Console.WriteLine(value);
+        }
+      }
+    valid: |
+      class Example {
+        void Run(bool condition) {
+          int value = condition ? preferred : fallback;
+          Console.WriteLine(value);
+        }
+      }
+  - invalid: |
+      class Example {
+        bool Compute(bool condition) {
+          bool result = false;
+          if (condition) {
+            result = true;
+          }
+          return result;
+        }
+      }
+    valid: |
+      class Example {
+        bool Compute(bool condition) {
+          return condition;
+        }
+      }
+  - invalid: |
+      class Example {
+        void Run(bool condition) {
+          int value = fallback;
+          if (condition) {
+            value = -value;
+          }
+          Console.WriteLine(value);
+        }
+      }
+    valid: |
+      class Example {
+        void Run(bool condition) {
+          int value = condition ? -fallback : fallback;
+          Console.WriteLine(value);
+        }
+      }
+Dart:
+  - invalid: |
+      void run(bool condition) {
+        var value = fallback;
+        if (condition) {
+          value = preferred;
+        }
+        print(value);
+      }
+    valid: |
+      void run(bool condition) {
+        var value = condition ? preferred : fallback;
+        print(value);
+      }
+  - invalid: |
+      bool compute(bool condition) {
+        var result = false;
+        if (condition) {
+          result = true;
+        }
+        return result;
+      }
+    valid: |
+      bool compute(bool condition) {
+        return condition;
+      }
+  - invalid: |
+      void run(bool condition) {
+        var value = fallback;
+        if (condition) {
+          value = -value;
+        }
+        print(value);
+      }
+    valid: |
+      void run(bool condition) {
+        var value = condition ? -fallback : fallback;
+        print(value);
+      }
+Go:
+  - invalid: |
+      func compute(condition bool) bool {
+      	result := false
+      	if condition {
+      		result = true
+      	}
+      	return result
+      }
+    valid: |
+      func compute(condition bool) bool {
+      	return condition
+      }
+  - invalid: |
+      func compute(condition bool) bool {
+      	result := true
+      	if condition {
+      		result = false
+      	}
+      	return result
+      }
+    valid: |
+      func compute(condition bool) bool {
+      	return !condition
+      }
+  - invalid: |
+      func compute(condition bool) int {
+      	result := 0
+      	if condition {
+      		result = 1
+      	}
+      	return result
+      }
+Java:
+  - invalid: |
+      class Example {
+        void run(boolean condition) {
+          int value = fallback;
+          if (condition) {
+            value = preferred;
+          }
+          System.out.println(value);
+        }
+      }
+    valid: |
+      class Example {
+        void run(boolean condition) {
+          int value = condition ? preferred : fallback;
+          System.out.println(value);
+        }
+      }
+  - invalid: |
+      class Example {
+        boolean compute(boolean condition) {
+          boolean result = false;
+          if (condition) {
+            result = true;
+          }
+          return result;
+        }
+      }
+    valid: |
+      class Example {
+        boolean compute(boolean condition) {
+          return condition;
+        }
+      }
+  - invalid: |
+      class Example {
+        void run(boolean condition) {
+          int value = fallback;
+          if (condition) {
+            value = -value;
+          }
+          System.out.println(value);
+        }
+      }
+    valid: |
+      class Example {
+        void run(boolean condition) {
+          int value = condition ? -fallback : fallback;
+          System.out.println(value);
+        }
+      }
+JavaScript:
+  - invalid: |
+      let value = fallback;
+      if (condition) {
+        value = preferred;
+      }
+      console.log(value);
+    valid: |
+      let value = condition ? preferred : fallback;
+      console.log(value);
+  - invalid: |
+      function compute(condition) {
+        let result = false;
+        if (condition) {
+          result = true;
+        }
+        return result;
+      }
+    valid: |
+      function compute(condition) {
+        return condition;
+      }
+  - invalid: |
+      function compute(condition) {
         let result = true;
-        if (a !== b) {
+        if (condition) {
           result = false;
         }
         return result;
       }
-  - invalid: |
-      function f(a, b) {
-        let count = 0;
-        if (a !== b) {
-          count = 1;
-        }
-        return count;
+    valid: |
+      function compute(condition) {
+        return !condition;
       }
   - invalid: |
-      function f(a, b) {
-        let label;
-        if (a !== b) {
-          label = "differs";
+      function compute(condition) {
+        let result = 0;
+        if (condition) {
+          result = 1;
+        }
+        return result;
+      }
+    valid: |
+      function compute(condition) {
+        return condition ? 1 : 0;
+      }
+  - invalid: |
+      function compute(condition) {
+        let result;
+        if (condition) {
+          result = preferred;
         } else {
-          label = "matches";
+          result = fallback;
         }
-        return label;
+        return result;
       }
+    valid: |
+      function compute(condition) {
+        return condition ? preferred : fallback;
+      }
+  - invalid: |
+      let value = fallback;
+      if (condition) {
+        value = -value;
+      }
+      console.log(value);
+    valid: |
+      let value = condition ? -fallback : fallback;
+      console.log(value);
   - valid: |
-      function f(a) {
-        let total = 0;
-        for (const x of a) {
-          total = total + x;
+      function compute(items) {
+        let result = 0;
+        for (const item of items) {
+          result = result + item;
         }
-        return total;
+        return result;
       }
 Kotlin:
   - invalid: |
-      fun f(a: Int, b: Int): Boolean {
+      var value = fallback
+      if (condition) {
+          value = preferred
+      }
+      println(value)
+    valid: |
+      var value = if (condition) preferred else fallback
+      println(value)
+  - invalid: |
+      fun compute(condition: Boolean): Boolean {
           var result = false
-          if (a != b) {
+          if (condition) {
               result = true
           }
           return result
       }
     valid: |
-      fun f(a: Int, b: Int): Boolean {
-          return a != b
+      fun compute(condition: Boolean): Boolean {
+          return condition
       }
+  - invalid: |
+      var value = fallback
+      if (condition) {
+          value += step
+      }
+      println(value)
+    valid: |
+      var value = if (condition) fallback + step else fallback
+      println(value)
+  - invalid: |
+      var value = fallback
+      if (condition) {
+          value = -value
+      }
+      println(value)
+    valid: |
+      var value = if (condition) -fallback else fallback
+      println(value)
 Lua:
   - invalid: |
-      function f(a, b)
+      function compute(condition)
         local result = false
-        if a ~= b then
+        if condition then
           result = true
         end
         return result
       end
     valid: |
-      function f(a, b)
-        return a ~= b
+      function compute(condition)
+        return condition
       end
 Php:
   - invalid: |
       <?php
-      function f($a, $b) {
+      $value = $fallback;
+      if ($condition) {
+        $value = $preferred;
+      }
+      echo $value;
+    valid: |
+      <?php
+      $value = $condition ? $preferred : $fallback;
+      echo $value;
+  - invalid: |
+      <?php
+      function compute($condition) {
         $result = false;
-        if ($a != $b) {
+        if ($condition) {
           $result = true;
         }
         return $result;
       }
     valid: |
       <?php
-      function f($a, $b) {
-        return $a != $b;
+      function compute($condition) {
+        return $condition;
       }
   - valid: |
       <?php
@@ -195,114 +417,322 @@ Php:
         }
         return $value;
       }
+  - invalid: |
+      <?php
+      $value = $fallback;
+      if ($condition) {
+        $value = -$value;
+      }
+      echo $value;
+    valid: |
+      <?php
+      $value = $condition ? -$fallback : $fallback;
+      echo $value;
 Python:
   - invalid: |
-      def f(a, b):
+      value = fallback
+      if condition:
+          value = preferred
+      print(value)
+    valid: |
+      value = preferred if condition else fallback
+      print(value)
+  - invalid: |
+      def compute(condition):
           result = False
-          if a != b:
+          if condition:
               result = True
           return result
+    valid: |
+      def compute(condition):
+          return condition
   - invalid: |
-      def f(a, b):
+      def compute(condition):
           result = True
-          if a != b:
+          if condition:
               result = False
           return result
+    valid: |
+      def compute(condition):
+          return not condition
   - invalid: |
-      def f(a, b):
-          count = 0
-          if a != b:
-              count = 1
-          return count
+      def compute(condition):
+          result = 0
+          if condition:
+              result = 1
+          return result
+    valid: |
+      def compute(condition):
+          return 1 if condition else 0
   - invalid: |
-      def f(a, b):
-          if a != b:
-              label = "differs"
+      def compute(condition):
+          if condition:
+              result = preferred
           else:
-              label = "matches"
-          return label
-  - valid: |
-      def f(a, b):
-          return a != b
+              result = fallback
+          return result
+    valid: |
+      def compute(condition):
+          return preferred if condition else fallback
+  - invalid: |
+      value = fallback
+      if condition:
+          value = -value
+      print(value)
+    valid: |
+      value = -fallback if condition else fallback
+      print(value)
 Ruby:
   - invalid: |
-      def f(a, b)
+      value = fallback
+      if condition
+        value = preferred
+      end
+      puts value
+    valid: |
+      value = if condition then preferred else fallback end
+      puts value
+  - invalid: |
+      def compute(condition)
         result = false
-        if a != b
+        if condition
           result = true
         end
         return result
       end
     valid: |
-      def f(a, b)
-        a != b
+      def compute(condition)
+        condition
       end
+  - invalid: |
+      value = fallback
+      if condition
+        value = -value
+      end
+      puts value
+    valid: |
+      value = if condition then -fallback else fallback end
+      puts value
 Rust:
   - invalid: |
-      fn f(a: i32, b: i32) -> bool {
+      fn run(condition: bool) {
+          let mut value = fallback;
+          if condition {
+              value = preferred;
+          }
+          println!("{value}");
+      }
+    valid: |
+      fn run(condition: bool) {
+          let value = if condition { preferred } else { fallback };
+          println!("{value}");
+      }
+  - invalid: |
+      fn compute(condition: bool) -> bool {
           let mut result = false;
-          if a != b {
+          if condition {
               result = true;
           }
           return result;
       }
     valid: |
-      fn f(a: i32, b: i32) -> bool {
-          a != b
+      fn compute(condition: bool) -> bool {
+          condition
+      }
+  - invalid: |
+      fn run(condition: bool) {
+          let mut value = fallback;
+          if condition {
+              value = -value;
+          }
+          println!("{value}");
+      }
+    valid: |
+      fn run(condition: bool) {
+          let value = if condition { -fallback } else { fallback };
+          println!("{value}");
       }
 Solidity:
   - invalid: |
-      contract A {
-        function f(uint a, uint b) public returns (bool) {
+      contract Example {
+        function run(bool condition) public {
+          uint value = fallback;
+          if (condition) {
+            value = preferred;
+          }
+          require(value > 0);
+        }
+      }
+    valid: |
+      contract Example {
+        function run(bool condition) public {
+          uint value = condition ? preferred : fallback;
+          require(value > 0);
+        }
+      }
+  - invalid: |
+      contract Example {
+        function compute(bool condition) public returns (bool) {
           bool result = false;
-          if (a != b) {
+          if (condition) {
             result = true;
           }
           return result;
         }
       }
     valid: |
-      contract A {
-        function f(uint a, uint b) public returns (bool) {
-          return a != b;
+      contract Example {
+        function compute(bool condition) public returns (bool) {
+          return condition;
+        }
+      }
+  - invalid: |
+      contract Example {
+        function run(bool condition) public {
+          uint value = fallback;
+          if (condition) {
+            value = -value;
+          }
+          require(value > 0);
+        }
+      }
+    valid: |
+      contract Example {
+        function run(bool condition) public {
+          uint value = condition ? -fallback : fallback;
+          require(value > 0);
         }
       }
 Swift:
   - invalid: |
-      func f(a: Int, b: Int) -> Bool {
+      var value = fallback
+      if condition {
+        value = preferred
+      }
+      print(value)
+    valid: |
+      var value = condition ? preferred : fallback
+      print(value)
+  - invalid: |
+      func compute(condition: Bool) -> Bool {
         var result = false
-        if a != b {
+        if condition {
           result = true
         }
         return result
       }
     valid: |
-      func f(a: Int, b: Int) -> Bool {
-        return a != b
+      func compute(condition: Bool) -> Bool {
+        return condition
       }
+  - invalid: |
+      var value = fallback
+      if condition {
+        value += step
+      }
+      print(value)
+    valid: |
+      var value = condition ? fallback + step : fallback
+      print(value)
+  - invalid: |
+      var value = fallback
+      if condition {
+        value = -value
+      }
+      print(value)
+    valid: |
+      var value = condition ? -fallback : fallback
+      print(value)
 Tsx:
   - invalid: |
-      function f(a, b) {
+      let value = fallback;
+      if (condition) {
+        value = preferred;
+      }
+      console.log(value);
+    valid: |
+      let value = condition ? preferred : fallback;
+      console.log(value);
+  - invalid: |
+      function compute(condition) {
         let result = false;
-        if (a !== b) {
+        if (condition) {
           result = true;
         }
         return result;
       }
     valid: |
-      function f(a, b) {
-        return a !== b;
+      function compute(condition) {
+        return condition;
       }
+  - invalid: |
+      let value = fallback;
+      if (condition) {
+        value = -value;
+      }
+      console.log(value);
+    valid: |
+      let value = condition ? -fallback : fallback;
+      console.log(value);
 TypeScript:
   - invalid: |
-      function f(a: number, b: number) {
+      let value = fallback;
+      if (condition) {
+        value = preferred;
+      }
+      console.log(value);
+    valid: |
+      let value = condition ? preferred : fallback;
+      console.log(value);
+  - invalid: |
+      function compute(condition: boolean) {
         let result = false;
-        if (a !== b) {
+        if (condition) {
           result = true;
         }
         return result;
       }
     valid: |
-      function f(a: number, b: number) {
-        return a !== b;
+      function compute(condition: boolean) {
+        return condition;
       }
+  - invalid: |
+      let value = fallback;
+      if (condition) {
+        value = -value;
+      }
+      console.log(value);
+    valid: |
+      let value = condition ? -fallback : fallback;
+      console.log(value);
+gotmpl:
+  - invalid: |
+      {{- $value := "fallback" -}}
+      {{- if .Params.condition -}}
+        {{- $value = "preferred" -}}
+      {{- end -}}
+      {{ $value }}
+    valid: |
+      {{- $value := cond .Params.condition "preferred" "fallback" -}}
+      {{ $value }}
+  - invalid: |
+      {{- range .Params.items -}}
+        {{- $value := "fallback" }}
+        {{- if .condition }}{{ $value = "preferred" }}{{ end }}
+        {{ $value }}
+      {{- end -}}
+    valid: |
+      {{- range .Params.items -}}
+        {{- $value := cond .condition "preferred" "fallback" }}
+        {{ $value }}
+      {{- end -}}
+  - invalid: |
+      {{- $value := "fallback" -}}
+      {{- if .Params.condition -}}
+        {{- $value = printf "%s-suffix" $value -}}
+      {{- end -}}
+      {{ $value }}
+    valid: |
+      {{- $value := cond .Params.condition
+        (printf "%s-suffix" "fallback") "fallback" -}}
+      {{ $value }}

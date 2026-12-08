@@ -4,60 +4,212 @@
 id: conditional-value-composition
 severity: warning
 message: >-
-  This code sets `$V` inside an if and then returns it. Build the value from
-  the conditions in one expression and return that.
+  Build `$V` in one expression from its conditions, not in steps around an if.
 rule:
-  pattern: return $V;
-  follows:
-    kind: if_statement
-    has:
-      stopBy: end
-      pattern: $V = $B;
+  any:
+    - pattern: return $V;
+      follows:
+        kind: if_statement
+        has:
+          stopBy: end
+          pattern: $V = $B;
+    - all:
+        - kind: if_statement
+        - not:
+            has:
+              field: alternative
+              regex: .
+        - has:
+            field: consequence
+            any:
+              - pattern: $V = $B;
+              - has:
+                  all:
+                    - pattern: $V = $B;
+                    - &alone
+                      all:
+                        - nthChild: 1
+                        - nthChild:
+                            position: 1
+                            reverse: true
+        - follows:
+            any:
+              - pattern: let $V = $A;
+              - pattern: var $V = $A;
+              - pattern: $V = $A;
+        - not:
+            precedes:
+              pattern: return $V;
 languages:
   C:
-    pattern:
-      context: "void f() { return $V; }"
-      selector: return_statement
-    follows:
-      kind: if_statement
-      has:
-        stopBy: end
-        pattern:
-          context: "void f() { $V = $B; }"
-          selector: expression_statement
+    any:
+      - pattern:
+          context: "void f() { return $V; }"
+          selector: return_statement
+        follows:
+          kind: if_statement
+          has:
+            stopBy: end
+            pattern:
+              context: "void f() { $V = $B; }"
+              selector: expression_statement
+      - all:
+          - kind: if_statement
+          - not:
+              has:
+                field: alternative
+                regex: .
+          - has:
+              field: consequence
+              any:
+                - pattern: &c-assignment
+                    context: "void f() { $V = $B; }"
+                    selector: expression_statement
+                - has:
+                    all:
+                      - pattern: *c-assignment
+                      - *alone
+          - follows:
+              any:
+                - pattern:
+                    context: "void f() { $T $V = $A; }"
+                    selector: declaration
+                - pattern:
+                    context: "void f() { $V = $A; }"
+                    selector: expression_statement
+          - not:
+              precedes:
+                pattern:
+                  context: "void f() { return $V; }"
+                  selector: return_statement
+    addendum: &ternary-snake >-
+      Use `condition ? value : other_value`.
   Cpp:
-    pattern:
-      context: "void f() { return $V; }"
-      selector: return_statement
-    follows:
-      kind: if_statement
-      has:
-        stopBy: end
-        pattern:
-          context: "void f() { $V = $B; }"
-          selector: expression_statement
+    any:
+      - pattern:
+          context: "void f() { return $V; }"
+          selector: return_statement
+        follows:
+          kind: if_statement
+          has:
+            stopBy: end
+            pattern:
+              context: "void f() { $V = $B; }"
+              selector: expression_statement
+      - all:
+          - kind: if_statement
+          - not:
+              has:
+                field: alternative
+                regex: .
+          - has:
+              field: consequence
+              any:
+                - pattern: *c-assignment
+                - has:
+                    all:
+                      - pattern: *c-assignment
+                      - *alone
+          - follows:
+              any:
+                - pattern:
+                    context: "void f() { $T $V = $A; }"
+                    selector: declaration
+                - pattern:
+                    context: "void f() { $V = $A; }"
+                    selector: expression_statement
+          - not:
+              precedes:
+                pattern:
+                  context: "void f() { return $V; }"
+                  selector: return_statement
+    addendum: *ternary-snake
   CSharp:
-    pattern:
-      context: "class A { void F() { return $V; } }"
-      selector: return_statement
-    follows:
-      kind: if_statement
-      has:
-        stopBy: end
-        pattern:
-          context: "class A { void F() { $V = $B; } }"
-          selector: expression_statement
+    any:
+      - pattern:
+          context: "class A { void F() { return $V; } }"
+          selector: return_statement
+        follows:
+          kind: if_statement
+          has:
+            stopBy: end
+            pattern:
+              context: "class A { void F() { $V = $B; } }"
+              selector: expression_statement
+      - all:
+          - kind: if_statement
+          - not:
+              has:
+                field: alternative
+                regex: .
+          - has:
+              field: consequence
+              any:
+                - pattern: &csharp-assignment
+                    context: "class A { void F() { $V = $B; } }"
+                    selector: expression_statement
+                - has:
+                    all:
+                      - pattern: *csharp-assignment
+                      - *alone
+          - follows:
+              any:
+                - pattern:
+                    context: "class A { void F() { $T $V = $A; } }"
+                    selector: local_declaration_statement
+                - pattern:
+                    context: "class A { void F() { $V = $A; } }"
+                    selector: expression_statement
+          - not:
+              precedes:
+                pattern:
+                  context: "class A { void F() { return $V; } }"
+                  selector: return_statement
+    addendum: &ternary-camel >-
+      Use `condition ? value : otherValue`.
   Dart:
-    pattern:
-      context: "void f() { return $V; }"
-      selector: return_statement
-    follows:
-      kind: if_statement
-      has:
-        stopBy: end
-        pattern:
-          context: "void f() { $V = $B; }"
-          selector: expression_statement
+    any:
+      - pattern:
+          context: "void f() { return $V; }"
+          selector: return_statement
+        follows:
+          kind: if_statement
+          has:
+            stopBy: end
+            pattern:
+              context: "void f() { $V = $B; }"
+              selector: expression_statement
+      - all:
+          - kind: if_statement
+          - not:
+              has:
+                field: alternative
+                regex: .
+          - has:
+              field: consequence
+              any:
+                - pattern: *c-assignment
+                - has:
+                    all:
+                      - pattern: *c-assignment
+                      - *alone
+          - follows:
+              any:
+                - pattern:
+                    context: "void f() { var $V = $A; }"
+                    selector: local_variable_declaration
+                - pattern:
+                    context: "void f() { $T $V = $A; }"
+                    selector: local_variable_declaration
+                - pattern:
+                    context: "void f() { $V = $A; }"
+                    selector: expression_statement
+          - not:
+              precedes:
+                pattern:
+                  context: "void f() { return $V; }"
+                  selector: return_statement
+    addendum: *ternary-camel
   Go:
     pattern: return $V
     follows:
@@ -66,23 +218,102 @@ languages:
         stopBy: end
         pattern: $V = $B
   Java:
-    pattern:
-      context: "class A { void f() { return $V; } }"
-      selector: return_statement
-    follows:
-      kind: if_statement
-      has:
-        stopBy: end
-        pattern:
-          context: "class A { void f() { $V = $B; } }"
-          selector: expression_statement
+    any:
+      - pattern:
+          context: "class A { void f() { return $V; } }"
+          selector: return_statement
+        follows:
+          kind: if_statement
+          has:
+            stopBy: end
+            pattern:
+              context: "class A { void f() { $V = $B; } }"
+              selector: expression_statement
+      - all:
+          - kind: if_statement
+          - not:
+              has:
+                field: alternative
+                regex: .
+          - has:
+              field: consequence
+              any:
+                - pattern: &java-assignment
+                    context: "class A { void f() { $V = $B; } }"
+                    selector: expression_statement
+                - has:
+                    all:
+                      - pattern: *java-assignment
+                      - *alone
+          - follows:
+              any:
+                - pattern:
+                    context: "class A { void f() { $T $V = $A; } }"
+                    selector: local_variable_declaration
+                - pattern:
+                    context: "class A { void f() { $V = $A; } }"
+                    selector: expression_statement
+          - not:
+              precedes:
+                pattern:
+                  context: "class A { void f() { return $V; } }"
+                  selector: return_statement
+    addendum: *ternary-camel
+  JavaScript:
+    addendum: *ternary-camel
   Kotlin:
-    pattern: return $V
-    follows:
-      kind: if_expression
-      has:
-        stopBy: end
-        pattern: $V = $B
+    any:
+      - pattern: return $V
+        follows:
+          kind: if_expression
+          has:
+            stopBy: end
+            pattern: $V = $B
+      - all:
+          - kind: if_expression
+          - not:
+              has:
+                field: alternative
+                regex: .
+          - has:
+              field: consequence
+              has:
+                any:
+                  - &kotlin-assignment
+                    all:
+                      - kind: assignment
+                      - has:
+                          kind: directly_assignable_expression
+                          regex: ^\w+$
+                          has:
+                            kind: simple_identifier
+                            pattern: $V
+                  - kind: statements
+                    has:
+                      all:
+                        - *kotlin-assignment
+                        - *alone
+          - follows:
+              any:
+                - kind: property_declaration
+                  regex: =
+                  has:
+                    kind: variable_declaration
+                    has:
+                      kind: simple_identifier
+                      pattern: $V
+                - kind: assignment
+                  has:
+                    kind: directly_assignable_expression
+                    regex: ^\w+$
+                    has:
+                      kind: simple_identifier
+                      pattern: $V
+          - not:
+              precedes:
+                pattern: return $V
+    addendum: >-
+      Assign `val` the whole if and else.
   Lua:
     pattern: return $V
     follows:
@@ -94,88 +325,331 @@ languages:
         inside:
           kind: variable_list
   Php:
-    pattern:
-      context: "<?php\nfunction f() { return $µV; }"
-      selector: return_statement
-    follows:
-      kind: if_statement
-      has:
-        stopBy: end
-        kind: assignment_expression
-        has:
-          field: left
-          pattern:
-            context: "<?php\n$µV;"
-            selector: variable_name
+    any:
+      - pattern: &php-return
+          context: "<?php\nfunction f() { return $µV; }"
+          selector: return_statement
+        follows:
+          kind: if_statement
+          has:
+            stopBy: end
+            kind: assignment_expression
+            has:
+              field: left
+              pattern: &php-variable
+                context: "<?php\n$µV;"
+                selector: variable_name
+      - all:
+          - kind: if_statement
+          - not:
+              has:
+                field: alternative
+                regex: .
+          - has:
+              field: body
+              any:
+                - &php-assignment
+                  kind: expression_statement
+                  has:
+                    kind: assignment_expression
+                    has:
+                      field: left
+                      pattern: *php-variable
+                - has:
+                    all:
+                      - *php-assignment
+                      - *alone
+          - follows: *php-assignment
+          - not:
+              precedes:
+                pattern: *php-return
+    addendum: *ternary-snake
   Python:
-    pattern: return $V
-    follows:
-      kind: if_statement
-      has:
-        stopBy: end
-        pattern: $V = $B
+    any:
+      - pattern: return $V
+        follows:
+          kind: if_statement
+          has:
+            stopBy: end
+            pattern: $V = $B
+      - all:
+          - kind: if_statement
+          - not:
+              has:
+                field: alternative
+                regex: .
+          - has:
+              field: consequence
+              has:
+                all:
+                  - kind: expression_statement
+                  - has:
+                      pattern: $V = $B
+                  - *alone
+          - follows:
+              has:
+                pattern: $V = $A
+          - not:
+              precedes:
+                pattern: return $V
+    addendum: >-
+      Use `value if condition else other_value`.
   Ruby:
-    pattern: return $V
-    follows:
-      kind: if
-      has:
-        stopBy: end
-        pattern: $V = $B
+    any:
+      - pattern: return $V
+        follows:
+          kind: if
+          has:
+            stopBy: end
+            pattern: $V = $B
+      - all:
+          - kind: if
+          - not:
+              has:
+                field: alternative
+                regex: .
+          - has:
+              field: consequence
+              has:
+                all:
+                  - pattern: $V = $B
+                  - *alone
+          - follows:
+              pattern: $V = $A
+          - not:
+              precedes:
+                pattern: return $V
+    addendum: >-
+      Assign the variable the whole if and else.
   Rust:
-    kind: expression_statement
-    has:
-      stopBy: end
-      pattern: return $V
-    follows:
-      kind: expression_statement
-      has:
-        kind: if_expression
+    any:
+      - kind: expression_statement
         has:
           stopBy: end
-          pattern: $V = $B
-  Solidity:
-    all:
-      - kind: statement
-      - has:
-          kind: return_statement
-          pattern:
-            context: "contract A { function f() public { return $V; } }"
-            selector: return_statement
-      - follows:
-          kind: statement
+          pattern: return $V
+        follows:
+          kind: expression_statement
           has:
-            kind: if_statement
+            kind: if_expression
             has:
               stopBy: end
+              pattern: $V = $B
+      - all:
+          - kind: expression_statement
+          - has:
+              kind: if_expression
+              all:
+                - not:
+                    has:
+                      field: alternative
+                      regex: .
+                - has:
+                    field: consequence
+                    has:
+                      all:
+                        - pattern: $V = $B;
+                        - *alone
+          - follows:
+              any:
+                - pattern: let mut $V = $A;
+                - pattern: "let mut $V: $T = $A;"
+                - pattern: $V = $A;
+          - not:
+              precedes:
+                has:
+                  stopBy: end
+                  pattern: return $V
+    addendum: >-
+      Bind `let` to the whole if and else.
+  Solidity:
+    any:
+      - all:
+          - kind: statement
+          - has:
+              kind: return_statement
               pattern:
-                context: "contract A { function f() public { $V = $B; } }"
-                selector: expression_statement
+                context: "contract A { function f() public { return $V; } }"
+                selector: return_statement
+          - follows:
+              kind: statement
+              has:
+                kind: if_statement
+                has:
+                  stopBy: end
+                  pattern:
+                    context: "contract A { function f() public { $V = $B; } }"
+                    selector: expression_statement
+      - all:
+          - kind: statement
+          - has:
+              kind: if_statement
+              all:
+                - not:
+                    has:
+                      field: else
+                      regex: .
+                - has:
+                    field: body
+                    any:
+                      - has: &solidity-assignment
+                          kind: expression_statement
+                          pattern:
+                            context: >-
+                              contract A { function f() public { $V = $B; } }
+                            selector: expression_statement
+                      - has:
+                          kind: block_statement
+                          has:
+                            all:
+                              - kind: statement
+                              - has: *solidity-assignment
+                              - *alone
+          - follows:
+              kind: statement
+              has:
+                any:
+                  - pattern:
+                      context: >-
+                        contract A { function f() public { $T $V = $A; } }
+                      selector: variable_declaration_statement
+                  - pattern:
+                      context: "contract A { function f() public { $V = $A; } }"
+                      selector: expression_statement
+          - not:
+              precedes:
+                has:
+                  kind: return_statement
+                  pattern:
+                    context: "contract A { function f() public { return $V; } }"
+                    selector: return_statement
+    addendum: *ternary-camel
   Swift:
-    pattern:
-      context: "func f() { return $V }"
-      selector: control_transfer_statement
-    follows:
-      kind: if_statement
-      has:
-        stopBy: end
-        pattern:
-          context: "func f() { $V = $B }"
-          selector: assignment
-  TypeScript:
-    pattern:
-      context: "function f() { return $V; }"
-      selector: return_statement
-    follows:
-      kind: if_statement
-      has:
-        stopBy: end
-        pattern: $V = $B;
-  Tsx:
-    pattern:
-      context: "function f() { return $V; }"
-      selector: return_statement
-    follows:
-      kind: if_statement
-      has:
-        stopBy: end
-        pattern: $V = $B;
+    any:
+      - pattern:
+          context: "func f() { return $V }"
+          selector: control_transfer_statement
+        follows:
+          kind: if_statement
+          has:
+            stopBy: end
+            pattern:
+              context: "func f() { $V = $B }"
+              selector: assignment
+      - all:
+          - kind: if_statement
+          - not:
+              has:
+                kind: else
+          - has:
+              kind: statements
+              has:
+                all:
+                  - kind: assignment
+                  - has:
+                      field: target
+                      regex: ^\w+$
+                      has:
+                        kind: simple_identifier
+                        pattern: $V
+                  - *alone
+          - follows:
+              any:
+                - kind: property_declaration
+                  all:
+                    - has:
+                        field: value
+                        regex: .
+                    - has:
+                        field: name
+                        has:
+                          kind: simple_identifier
+                          pattern: $V
+                - kind: assignment
+                  has:
+                    field: target
+                    regex: ^\w+$
+                    has:
+                      kind: simple_identifier
+                      pattern: $V
+          - not:
+              precedes:
+                pattern:
+                  context: "func f() { return $V }"
+                  selector: control_transfer_statement
+    addendum: *ternary-camel
+  TypeScript: &typescript
+    any:
+      - pattern:
+          context: "function f() { return $V; }"
+          selector: return_statement
+        follows:
+          kind: if_statement
+          has:
+            stopBy: end
+            pattern: $V = $B;
+      - all:
+          - kind: if_statement
+          - not:
+              has:
+                field: alternative
+                regex: .
+          - has:
+              field: consequence
+              any:
+                - pattern: $V = $B;
+                - has:
+                    all:
+                      - pattern: $V = $B;
+                      - *alone
+          - follows:
+              any:
+                - pattern: let $V = $A;
+                - pattern: "let $V: $T = $A;"
+                - pattern: var $V = $A;
+                - pattern: $V = $A;
+          - not:
+              precedes:
+                pattern:
+                  context: "function f() { return $V; }"
+                  selector: return_statement
+    addendum: *ternary-camel
+  Tsx: *typescript
+  gotmpl:
+    message: >-
+      Choose the variable's value once, with `cond`, `or`, or `with` and
+      `else`, not by replacing it inside an if.
+    all:
+      - kind: if_action
+      - not:
+          has:
+            regex: ^else$
+      - has:
+          all:
+            - kind: assignment
+            - has:
+                field: variable
+                has:
+                  field: name
+                  pattern: _V
+      - not:
+          has:
+            regex: "[\\s\\S]"
+            not:
+              any:
+                - kind: text
+                - kind: assignment
+                - follows:
+                    regex: ^if$
+                - regex: ^\s*(\{\{-?|-?\}\}|if|end)\s*$
+      - follows:
+          stopBy:
+            not:
+              any:
+                - kind: text
+                - regex: ^(\{\{-?|-?\}\})$
+          kind: variable_definition
+          has:
+            field: variable
+            has:
+              field: name
+              pattern: _V
