@@ -1,0 +1,193 @@
+# Copyright (c) 2026 Joseph Hale
+# SPDX-License-Identifier: MPL-2.0
+
+C:
+  - invalid: |
+      int main(void) {
+        printf("%s\n", basename(strdup(getenv(argument))));
+      }
+    valid: |
+      int main(void) {
+        char *path = strdup(getenv(argument));
+        char *name = basename(path);
+        printf("%s\n", name);
+      }
+Cpp:
+  - invalid: |
+      int main() {
+        printf("%s\n", basename(strdup(getenv(argument))));
+      }
+    valid: |
+      int main() {
+        auto path = strdup(getenv(argument));
+        auto name = basename(path);
+        printf("%s\n", name);
+      }
+CSharp:
+  - invalid: |
+      Console.Write(File.ReadAllText(
+          Path.Combine(root, Path.GetFileName(argument))));
+    valid: |
+      var name = Path.GetFileName(argument);
+      var path = Path.Combine(root, name);
+      var text = File.ReadAllText(path);
+      Console.Write(text);
+Dart:
+  - invalid: |
+      void main() {
+        print(jsonDecode(utf8.decode(base64.decode(argument))));
+      }
+    valid: |
+      void main() {
+        final bytes = base64.decode(argument);
+        final text = utf8.decode(bytes);
+        final payload = jsonDecode(text);
+        print(payload);
+      }
+Go:
+  - invalid: |
+      package main
+
+      func main() {
+      	fmt.Println(strings.ToUpper(strings.TrimSpace(os.Getenv(argument))))
+      }
+    valid: |
+      package main
+
+      func main() {
+      	setting := strings.TrimSpace(os.Getenv(argument))
+      	upper := strings.ToUpper(setting)
+      	fmt.Println(upper)
+      }
+gotmpl:
+  - invalid:
+      line: 2
+      source: |
+        <div>
+          {{ partial "outer.html" (dict "outer" (partial "middle.html" (dict
+            "middle" (partial "inner.html" .)
+          ))) }}
+        </div>
+    valid: |
+      <div>
+        {{ $inner := partial "inner.html" . }}
+        {{ $middle := partial "middle.html" (dict "middle" $inner) }}
+        {{ partial "outer.html" (dict "outer" $middle) }}
+      </div>
+  - invalid: |
+      {{ return merge . (dict "outer" (partial "middle.html" (dict
+        "middle" (partial "inner.html" .)
+      ))) }}
+    valid: |
+      {{ $inner := partial "inner.html" . }}
+      {{ $middle := partial "middle.html" (dict "middle" $inner) }}
+      {{ return merge . (dict "outer" $middle) }}
+Java:
+  - invalid: |
+      class Main {
+        public static void main(String[] args) throws IOException {
+          System.out.println(
+              Files.readString(Path.of(System.getenv(argument))));
+        }
+      }
+    valid: |
+      class Main {
+        public static void main(String[] args) throws IOException {
+          Path path = Path.of(System.getenv(argument));
+          String text = Files.readString(path);
+          System.out.println(text);
+        }
+      }
+JavaScript:
+  - invalid: |
+      process.stdout.write(JSON.stringify(Object.keys(JSON.parse(argument))));
+    valid: |
+      const parsed = JSON.parse(argument);
+      const keys = Object.keys(parsed);
+      const text = JSON.stringify(keys);
+      process.stdout.write(text);
+Kotlin:
+  - invalid: |
+      println(Files.readString(Path.of(System.getenv(argument))))
+    valid: |
+      val path = Path.of(System.getenv(argument))
+      val text = Files.readString(path)
+      println(text)
+Lua:
+  - invalid: |
+      print(string.upper(string.gsub(os.getenv(argument), "-", "_")))
+    valid: |
+      local name = string.gsub(os.getenv(argument), "-", "_")
+      local upper = string.upper(name)
+      print(upper)
+Php:
+  - invalid: |
+      <?php
+      echo implode(",", array_unique(explode(",", trim($argument))));
+    valid: |
+      <?php
+      $fields = explode(",", trim($argument));
+      $unique = array_unique($fields);
+      $line = implode(",", $unique);
+      echo $line;
+Python:
+  - invalid: |
+      print(sorted(set(argument.split(","))))
+    valid: |
+      fields = set(argument.split(","))
+      ordered = sorted(fields)
+      print(ordered)
+Ruby:
+  - invalid: |
+      puts(format("%.2f", Float(argument.delete(","))))
+    valid: |
+      amount = Float(argument.delete(","))
+      text = format("%.2f", amount)
+      puts(text)
+Rust:
+  - invalid: |
+      fn main() {
+          std::thread::sleep(Duration::from_millis(u64::pow(
+              2,
+              u32::min(argument, 10),
+          )));
+      }
+    valid: |
+      fn main() {
+          let exponent = u32::min(argument, 10);
+          let millis = u64::pow(2, exponent);
+          let pause = Duration::from_millis(millis);
+          std::thread::sleep(pause);
+      }
+Scala:
+  - invalid: |
+      println(Files.readString(Paths.get(sys.env(argument))))
+    valid: |
+      val path = Paths.get(sys.env(argument))
+      val text = Files.readString(path)
+      println(text)
+Swift:
+  - invalid: |
+      print(Dictionary(
+        uniqueKeysWithValues: zip(keys, argument.split(separator: ","))))
+    valid: |
+      let fields = argument.split(separator: ",")
+      let pairs = zip(keys, fields)
+      let table = Dictionary(uniqueKeysWithValues: pairs)
+      print(table)
+Tsx:
+  - invalid: |
+      process.stdout.write(JSON.stringify(Object.keys(JSON.parse(argument))));
+    valid: |
+      const parsed = JSON.parse(argument);
+      const keys = Object.keys(parsed);
+      const text = JSON.stringify(keys);
+      process.stdout.write(text);
+TypeScript:
+  - invalid: |
+      process.stdout.write(JSON.stringify(Object.keys(JSON.parse(argument))));
+    valid: |
+      const parsed = JSON.parse(argument);
+      const keys = Object.keys(parsed);
+      const text = JSON.stringify(keys);
+      process.stdout.write(text);

@@ -1,0 +1,1178 @@
+# Copyright (c) 2026 Joseph Hale
+# SPDX-License-Identifier: MPL-2.0
+
+id: deep-expression-nesting
+severity: hint
+message: >-
+  Keep each expression shallow enough to read in one pass. Work
+  the value out in named stages, then hand only the result to the
+  call that uses it.
+rule:
+  kind: call_expression
+  not:
+    inside:
+      any:
+        - kind: arguments
+        - kind: object
+        - kind: pair
+        - kind: array
+        - kind: parenthesized_expression
+      inside:
+        stopBy:
+          not:
+            any:
+              - kind: arguments
+              - kind: object
+              - kind: pair
+              - kind: array
+              - kind: parenthesized_expression
+        kind: call_expression
+  has:
+    stopBy:
+      not:
+        any:
+          - kind: arguments
+          - kind: object
+          - kind: pair
+          - kind: array
+          - kind: parenthesized_expression
+    kind: call_expression
+    inside:
+      any:
+        - kind: arguments
+        - kind: object
+        - kind: pair
+        - kind: array
+        - kind: parenthesized_expression
+    has:
+      stopBy:
+        not:
+          any:
+            - kind: arguments
+            - kind: object
+            - kind: pair
+            - kind: array
+            - kind: parenthesized_expression
+      kind: call_expression
+      inside:
+        any:
+          - kind: arguments
+          - kind: object
+          - kind: pair
+          - kind: array
+          - kind: parenthesized_expression
+      has:
+        stopBy:
+          not:
+            any:
+              - kind: arguments
+              - kind: object
+              - kind: pair
+              - kind: array
+              - kind: parenthesized_expression
+        kind: call_expression
+        inside:
+          any:
+            - kind: arguments
+            - kind: object
+            - kind: pair
+            - kind: array
+            - kind: parenthesized_expression
+        has:
+          kind: arguments
+          has:
+            nthChild: 1
+languages:
+  C:
+    kind: call_expression
+    not:
+      inside:
+        any:
+          - kind: argument_list
+          - kind: initializer_list
+          - kind: parenthesized_expression
+        inside:
+          stopBy:
+            not:
+              any:
+                - kind: argument_list
+                - kind: initializer_list
+                - kind: parenthesized_expression
+          kind: call_expression
+    has:
+      stopBy:
+        not:
+          any:
+            - kind: argument_list
+            - kind: initializer_list
+            - kind: parenthesized_expression
+      kind: call_expression
+      inside:
+        any:
+          - kind: argument_list
+          - kind: initializer_list
+          - kind: parenthesized_expression
+      has:
+        stopBy:
+          not:
+            any:
+              - kind: argument_list
+              - kind: initializer_list
+              - kind: parenthesized_expression
+        kind: call_expression
+        inside:
+          any:
+            - kind: argument_list
+            - kind: initializer_list
+            - kind: parenthesized_expression
+        has:
+          stopBy:
+            not:
+              any:
+                - kind: argument_list
+                - kind: initializer_list
+                - kind: parenthesized_expression
+          kind: call_expression
+          inside:
+            any:
+              - kind: argument_list
+              - kind: initializer_list
+              - kind: parenthesized_expression
+          has:
+            kind: argument_list
+            has:
+              nthChild: 1
+  Cpp:
+    kind: call_expression
+    not:
+      inside:
+        any:
+          - kind: argument_list
+          - kind: initializer_list
+          - kind: parenthesized_expression
+        inside:
+          stopBy:
+            not:
+              any:
+                - kind: argument_list
+                - kind: initializer_list
+                - kind: parenthesized_expression
+          kind: call_expression
+    has:
+      stopBy:
+        not:
+          any:
+            - kind: argument_list
+            - kind: initializer_list
+            - kind: parenthesized_expression
+      kind: call_expression
+      inside:
+        any:
+          - kind: argument_list
+          - kind: initializer_list
+          - kind: parenthesized_expression
+      has:
+        stopBy:
+          not:
+            any:
+              - kind: argument_list
+              - kind: initializer_list
+              - kind: parenthesized_expression
+        kind: call_expression
+        inside:
+          any:
+            - kind: argument_list
+            - kind: initializer_list
+            - kind: parenthesized_expression
+        has:
+          stopBy:
+            not:
+              any:
+                - kind: argument_list
+                - kind: initializer_list
+                - kind: parenthesized_expression
+          kind: call_expression
+          inside:
+            any:
+              - kind: argument_list
+              - kind: initializer_list
+              - kind: parenthesized_expression
+          has:
+            kind: argument_list
+            has:
+              nthChild: 1
+  CSharp:
+    kind: invocation_expression
+    not:
+      inside:
+        any:
+          - kind: argument_list
+          - kind: argument
+          - kind: parenthesized_expression
+        inside:
+          stopBy:
+            not:
+              any:
+                - kind: argument_list
+                - kind: argument
+                - kind: parenthesized_expression
+          kind: invocation_expression
+    has:
+      stopBy:
+        not:
+          any:
+            - kind: argument_list
+            - kind: argument
+            - kind: parenthesized_expression
+      kind: invocation_expression
+      inside:
+        any:
+          - kind: argument_list
+          - kind: argument
+          - kind: parenthesized_expression
+      has:
+        stopBy:
+          not:
+            any:
+              - kind: argument_list
+              - kind: argument
+              - kind: parenthesized_expression
+        kind: invocation_expression
+        inside:
+          any:
+            - kind: argument_list
+            - kind: argument
+            - kind: parenthesized_expression
+        has:
+          stopBy:
+            not:
+              any:
+                - kind: argument_list
+                - kind: argument
+                - kind: parenthesized_expression
+          kind: invocation_expression
+          inside:
+            any:
+              - kind: argument_list
+              - kind: argument
+              - kind: parenthesized_expression
+          has:
+            kind: argument_list
+            has:
+              nthChild: 1
+  Dart:
+    kind: call_expression
+    not:
+      inside:
+        any:
+          - kind: arguments
+          - kind: named_argument
+          - kind: list_literal
+          - kind: set_or_map_literal
+          - kind: pair
+          - kind: parenthesized_expression
+        inside:
+          stopBy:
+            not:
+              any:
+                - kind: arguments
+                - kind: named_argument
+                - kind: list_literal
+                - kind: set_or_map_literal
+                - kind: pair
+                - kind: parenthesized_expression
+          kind: call_expression
+    has:
+      stopBy:
+        not:
+          any:
+            - kind: arguments
+            - kind: named_argument
+            - kind: list_literal
+            - kind: set_or_map_literal
+            - kind: pair
+            - kind: parenthesized_expression
+      kind: call_expression
+      inside:
+        any:
+          - kind: arguments
+          - kind: named_argument
+          - kind: list_literal
+          - kind: set_or_map_literal
+          - kind: pair
+          - kind: parenthesized_expression
+      has:
+        stopBy:
+          not:
+            any:
+              - kind: arguments
+              - kind: named_argument
+              - kind: list_literal
+              - kind: set_or_map_literal
+              - kind: pair
+              - kind: parenthesized_expression
+        kind: call_expression
+        inside:
+          any:
+            - kind: arguments
+            - kind: named_argument
+            - kind: list_literal
+            - kind: set_or_map_literal
+            - kind: pair
+            - kind: parenthesized_expression
+        has:
+          stopBy:
+            not:
+              any:
+                - kind: arguments
+                - kind: named_argument
+                - kind: list_literal
+                - kind: set_or_map_literal
+                - kind: pair
+                - kind: parenthesized_expression
+          kind: call_expression
+          inside:
+            any:
+              - kind: arguments
+              - kind: named_argument
+              - kind: list_literal
+              - kind: set_or_map_literal
+              - kind: pair
+              - kind: parenthesized_expression
+          has:
+            kind: arguments
+            has:
+              nthChild: 1
+  Go:
+    kind: call_expression
+    not:
+      inside:
+        any:
+          - kind: argument_list
+          - kind: composite_literal
+          - kind: literal_value
+          - kind: keyed_element
+          - kind: literal_element
+          - kind: parenthesized_expression
+        inside:
+          stopBy:
+            not:
+              any:
+                - kind: argument_list
+                - kind: composite_literal
+                - kind: literal_value
+                - kind: keyed_element
+                - kind: literal_element
+                - kind: parenthesized_expression
+          kind: call_expression
+    has:
+      stopBy:
+        not:
+          any:
+            - kind: argument_list
+            - kind: composite_literal
+            - kind: literal_value
+            - kind: keyed_element
+            - kind: literal_element
+            - kind: parenthesized_expression
+      kind: call_expression
+      inside:
+        any:
+          - kind: argument_list
+          - kind: composite_literal
+          - kind: literal_value
+          - kind: keyed_element
+          - kind: literal_element
+          - kind: parenthesized_expression
+      has:
+        stopBy:
+          not:
+            any:
+              - kind: argument_list
+              - kind: composite_literal
+              - kind: literal_value
+              - kind: keyed_element
+              - kind: literal_element
+              - kind: parenthesized_expression
+        kind: call_expression
+        inside:
+          any:
+            - kind: argument_list
+            - kind: composite_literal
+            - kind: literal_value
+            - kind: keyed_element
+            - kind: literal_element
+            - kind: parenthesized_expression
+        has:
+          stopBy:
+            not:
+              any:
+                - kind: argument_list
+                - kind: composite_literal
+                - kind: literal_value
+                - kind: keyed_element
+                - kind: literal_element
+                - kind: parenthesized_expression
+          kind: call_expression
+          inside:
+            any:
+              - kind: argument_list
+              - kind: composite_literal
+              - kind: literal_value
+              - kind: keyed_element
+              - kind: literal_element
+              - kind: parenthesized_expression
+          has:
+            kind: argument_list
+            has:
+              nthChild: 1
+  gotmpl:
+    addendum: >-
+      In a template, dict and slice only bundle arguments and
+      add no level.
+    all:
+      - any:
+          - kind: function_call
+          - kind: method_call
+      - not:
+          has:
+            field: function
+            regex: ^(dict|slice)$
+    not:
+      inside:
+        any:
+          - kind: argument_list
+          - kind: parenthesized_pipeline
+          - kind: function_call
+            has:
+              field: function
+              regex: ^(dict|slice)$
+        inside:
+          stopBy:
+            not:
+              any:
+                - kind: argument_list
+                - kind: parenthesized_pipeline
+                - kind: function_call
+                  has:
+                    field: function
+                    regex: ^(dict|slice)$
+          all:
+            - any:
+                - kind: function_call
+                - kind: method_call
+            - not:
+                has:
+                  field: function
+                  regex: ^(dict|slice)$
+    has:
+      stopBy:
+        not:
+          any:
+            - kind: argument_list
+            - kind: parenthesized_pipeline
+            - kind: function_call
+              has:
+                field: function
+                regex: ^(dict|slice)$
+      all:
+        - any:
+            - kind: function_call
+            - kind: method_call
+        - not:
+            has:
+              field: function
+              regex: ^(dict|slice)$
+      inside:
+        any:
+          - kind: argument_list
+          - kind: parenthesized_pipeline
+          - kind: function_call
+            has:
+              field: function
+              regex: ^(dict|slice)$
+      has:
+        stopBy:
+          not:
+            any:
+              - kind: argument_list
+              - kind: parenthesized_pipeline
+              - kind: function_call
+                has:
+                  field: function
+                  regex: ^(dict|slice)$
+        all:
+          - any:
+              - kind: function_call
+              - kind: method_call
+          - not:
+              has:
+                field: function
+                regex: ^(dict|slice)$
+        inside:
+          any:
+            - kind: argument_list
+            - kind: parenthesized_pipeline
+            - kind: function_call
+              has:
+                field: function
+                regex: ^(dict|slice)$
+        has:
+          field: arguments
+          kind: argument_list
+  Java:
+    any:
+      - kind: method_invocation
+      - kind: object_creation_expression
+    not:
+      inside:
+        any:
+          - kind: argument_list
+          - kind: parenthesized_expression
+        inside:
+          stopBy:
+            not:
+              any:
+                - kind: argument_list
+                - kind: parenthesized_expression
+          any:
+            - kind: method_invocation
+            - kind: object_creation_expression
+    has:
+      stopBy:
+        not:
+          any:
+            - kind: argument_list
+            - kind: parenthesized_expression
+      any:
+        - kind: method_invocation
+        - kind: object_creation_expression
+      inside:
+        any:
+          - kind: argument_list
+          - kind: parenthesized_expression
+      has:
+        stopBy:
+          not:
+            any:
+              - kind: argument_list
+              - kind: parenthesized_expression
+        any:
+          - kind: method_invocation
+          - kind: object_creation_expression
+        inside:
+          any:
+            - kind: argument_list
+            - kind: parenthesized_expression
+        has:
+          stopBy:
+            not:
+              any:
+                - kind: argument_list
+                - kind: parenthesized_expression
+          any:
+            - kind: method_invocation
+            - kind: object_creation_expression
+          inside:
+            any:
+              - kind: argument_list
+              - kind: parenthesized_expression
+          has:
+            kind: argument_list
+            has:
+              nthChild: 1
+  Kotlin:
+    kind: call_expression
+    not:
+      inside:
+        any:
+          - kind: call_suffix
+          - kind: value_arguments
+          - kind: value_argument
+        inside:
+          stopBy:
+            not:
+              any:
+                - kind: call_suffix
+                - kind: value_arguments
+                - kind: value_argument
+          kind: call_expression
+    has:
+      stopBy:
+        not:
+          any:
+            - kind: call_suffix
+            - kind: value_arguments
+            - kind: value_argument
+      kind: call_expression
+      inside:
+        any:
+          - kind: call_suffix
+          - kind: value_arguments
+          - kind: value_argument
+      has:
+        stopBy:
+          not:
+            any:
+              - kind: call_suffix
+              - kind: value_arguments
+              - kind: value_argument
+        kind: call_expression
+        inside:
+          any:
+            - kind: call_suffix
+            - kind: value_arguments
+            - kind: value_argument
+        has:
+          stopBy:
+            not:
+              any:
+                - kind: call_suffix
+                - kind: value_arguments
+                - kind: value_argument
+          kind: call_expression
+          inside:
+            any:
+              - kind: call_suffix
+              - kind: value_arguments
+              - kind: value_argument
+          has:
+            kind: call_suffix
+            has:
+              kind: value_arguments
+              has:
+                nthChild: 1
+  Lua:
+    kind: function_call
+    not:
+      inside:
+        any:
+          - kind: arguments
+          - kind: table_constructor
+          - kind: field
+          - kind: parenthesized_expression
+        inside:
+          stopBy:
+            not:
+              any:
+                - kind: arguments
+                - kind: table_constructor
+                - kind: field
+                - kind: parenthesized_expression
+          kind: function_call
+    has:
+      stopBy:
+        not:
+          any:
+            - kind: arguments
+            - kind: table_constructor
+            - kind: field
+            - kind: parenthesized_expression
+      kind: function_call
+      inside:
+        any:
+          - kind: arguments
+          - kind: table_constructor
+          - kind: field
+          - kind: parenthesized_expression
+      has:
+        stopBy:
+          not:
+            any:
+              - kind: arguments
+              - kind: table_constructor
+              - kind: field
+              - kind: parenthesized_expression
+        kind: function_call
+        inside:
+          any:
+            - kind: arguments
+            - kind: table_constructor
+            - kind: field
+            - kind: parenthesized_expression
+        has:
+          stopBy:
+            not:
+              any:
+                - kind: arguments
+                - kind: table_constructor
+                - kind: field
+                - kind: parenthesized_expression
+          kind: function_call
+          inside:
+            any:
+              - kind: arguments
+              - kind: table_constructor
+              - kind: field
+              - kind: parenthesized_expression
+          has:
+            kind: arguments
+            has:
+              nthChild: 1
+  Php:
+    any:
+      - kind: function_call_expression
+      - kind: member_call_expression
+      - kind: scoped_call_expression
+    not:
+      inside:
+        any:
+          - kind: arguments
+          - kind: argument
+          - kind: array_creation_expression
+          - kind: array_element_initializer
+          - kind: parenthesized_expression
+        inside:
+          stopBy:
+            not:
+              any:
+                - kind: arguments
+                - kind: argument
+                - kind: array_creation_expression
+                - kind: array_element_initializer
+                - kind: parenthesized_expression
+          any:
+            - kind: function_call_expression
+            - kind: member_call_expression
+            - kind: scoped_call_expression
+    has:
+      stopBy:
+        not:
+          any:
+            - kind: arguments
+            - kind: argument
+            - kind: array_creation_expression
+            - kind: array_element_initializer
+            - kind: parenthesized_expression
+      any:
+        - kind: function_call_expression
+        - kind: member_call_expression
+        - kind: scoped_call_expression
+      inside:
+        any:
+          - kind: arguments
+          - kind: argument
+          - kind: array_creation_expression
+          - kind: array_element_initializer
+          - kind: parenthesized_expression
+      has:
+        stopBy:
+          not:
+            any:
+              - kind: arguments
+              - kind: argument
+              - kind: array_creation_expression
+              - kind: array_element_initializer
+              - kind: parenthesized_expression
+        any:
+          - kind: function_call_expression
+          - kind: member_call_expression
+          - kind: scoped_call_expression
+        inside:
+          any:
+            - kind: arguments
+            - kind: argument
+            - kind: array_creation_expression
+            - kind: array_element_initializer
+            - kind: parenthesized_expression
+        has:
+          stopBy:
+            not:
+              any:
+                - kind: arguments
+                - kind: argument
+                - kind: array_creation_expression
+                - kind: array_element_initializer
+                - kind: parenthesized_expression
+          any:
+            - kind: function_call_expression
+            - kind: member_call_expression
+            - kind: scoped_call_expression
+          inside:
+            any:
+              - kind: arguments
+              - kind: argument
+              - kind: array_creation_expression
+              - kind: array_element_initializer
+              - kind: parenthesized_expression
+          has:
+            kind: arguments
+            has:
+              nthChild: 1
+  Python:
+    kind: call
+    not:
+      inside:
+        any:
+          - kind: argument_list
+          - kind: keyword_argument
+          - kind: dictionary
+          - kind: pair
+          - kind: list
+          - kind: tuple
+          - kind: set
+          - kind: parenthesized_expression
+        inside:
+          stopBy:
+            not:
+              any:
+                - kind: argument_list
+                - kind: keyword_argument
+                - kind: dictionary
+                - kind: pair
+                - kind: list
+                - kind: tuple
+                - kind: set
+                - kind: parenthesized_expression
+          kind: call
+    has:
+      stopBy:
+        not:
+          any:
+            - kind: argument_list
+            - kind: keyword_argument
+            - kind: dictionary
+            - kind: pair
+            - kind: list
+            - kind: tuple
+            - kind: set
+            - kind: parenthesized_expression
+      kind: call
+      inside:
+        any:
+          - kind: argument_list
+          - kind: keyword_argument
+          - kind: dictionary
+          - kind: pair
+          - kind: list
+          - kind: tuple
+          - kind: set
+          - kind: parenthesized_expression
+      has:
+        stopBy:
+          not:
+            any:
+              - kind: argument_list
+              - kind: keyword_argument
+              - kind: dictionary
+              - kind: pair
+              - kind: list
+              - kind: tuple
+              - kind: set
+              - kind: parenthesized_expression
+        kind: call
+        inside:
+          any:
+            - kind: argument_list
+            - kind: keyword_argument
+            - kind: dictionary
+            - kind: pair
+            - kind: list
+            - kind: tuple
+            - kind: set
+            - kind: parenthesized_expression
+        has:
+          stopBy:
+            not:
+              any:
+                - kind: argument_list
+                - kind: keyword_argument
+                - kind: dictionary
+                - kind: pair
+                - kind: list
+                - kind: tuple
+                - kind: set
+                - kind: parenthesized_expression
+          kind: call
+          inside:
+            any:
+              - kind: argument_list
+              - kind: keyword_argument
+              - kind: dictionary
+              - kind: pair
+              - kind: list
+              - kind: tuple
+              - kind: set
+              - kind: parenthesized_expression
+          has:
+            kind: argument_list
+            has:
+              nthChild: 1
+  Ruby:
+    kind: call
+    not:
+      inside:
+        any:
+          - kind: argument_list
+          - kind: hash
+          - kind: pair
+          - kind: array
+          - kind: parenthesized_statements
+        inside:
+          stopBy:
+            not:
+              any:
+                - kind: argument_list
+                - kind: hash
+                - kind: pair
+                - kind: array
+                - kind: parenthesized_statements
+          kind: call
+    has:
+      stopBy:
+        not:
+          any:
+            - kind: argument_list
+            - kind: hash
+            - kind: pair
+            - kind: array
+            - kind: parenthesized_statements
+      kind: call
+      inside:
+        any:
+          - kind: argument_list
+          - kind: hash
+          - kind: pair
+          - kind: array
+          - kind: parenthesized_statements
+      has:
+        stopBy:
+          not:
+            any:
+              - kind: argument_list
+              - kind: hash
+              - kind: pair
+              - kind: array
+              - kind: parenthesized_statements
+        kind: call
+        inside:
+          any:
+            - kind: argument_list
+            - kind: hash
+            - kind: pair
+            - kind: array
+            - kind: parenthesized_statements
+        has:
+          stopBy:
+            not:
+              any:
+                - kind: argument_list
+                - kind: hash
+                - kind: pair
+                - kind: array
+                - kind: parenthesized_statements
+          kind: call
+          inside:
+            any:
+              - kind: argument_list
+              - kind: hash
+              - kind: pair
+              - kind: array
+              - kind: parenthesized_statements
+          has:
+            kind: argument_list
+            has:
+              nthChild: 1
+  Rust:
+    kind: call_expression
+    not:
+      inside:
+        any:
+          - kind: arguments
+          - kind: array_expression
+          - kind: tuple_expression
+          - kind: struct_expression
+          - kind: field_initializer_list
+          - kind: field_initializer
+          - kind: parenthesized_expression
+        inside:
+          stopBy:
+            not:
+              any:
+                - kind: arguments
+                - kind: array_expression
+                - kind: tuple_expression
+                - kind: struct_expression
+                - kind: field_initializer_list
+                - kind: field_initializer
+                - kind: parenthesized_expression
+          kind: call_expression
+    has:
+      stopBy:
+        not:
+          any:
+            - kind: arguments
+            - kind: array_expression
+            - kind: tuple_expression
+            - kind: struct_expression
+            - kind: field_initializer_list
+            - kind: field_initializer
+            - kind: parenthesized_expression
+      kind: call_expression
+      inside:
+        any:
+          - kind: arguments
+          - kind: array_expression
+          - kind: tuple_expression
+          - kind: struct_expression
+          - kind: field_initializer_list
+          - kind: field_initializer
+          - kind: parenthesized_expression
+      has:
+        stopBy:
+          not:
+            any:
+              - kind: arguments
+              - kind: array_expression
+              - kind: tuple_expression
+              - kind: struct_expression
+              - kind: field_initializer_list
+              - kind: field_initializer
+              - kind: parenthesized_expression
+        kind: call_expression
+        inside:
+          any:
+            - kind: arguments
+            - kind: array_expression
+            - kind: tuple_expression
+            - kind: struct_expression
+            - kind: field_initializer_list
+            - kind: field_initializer
+            - kind: parenthesized_expression
+        has:
+          stopBy:
+            not:
+              any:
+                - kind: arguments
+                - kind: array_expression
+                - kind: tuple_expression
+                - kind: struct_expression
+                - kind: field_initializer_list
+                - kind: field_initializer
+                - kind: parenthesized_expression
+          kind: call_expression
+          inside:
+            any:
+              - kind: arguments
+              - kind: array_expression
+              - kind: tuple_expression
+              - kind: struct_expression
+              - kind: field_initializer_list
+              - kind: field_initializer
+              - kind: parenthesized_expression
+          has:
+            kind: arguments
+            has:
+              nthChild: 1
+  Scala:
+    kind: call_expression
+    not:
+      inside:
+        any:
+          - kind: arguments
+          - kind: tuple_expression
+        inside:
+          stopBy:
+            not:
+              any:
+                - kind: arguments
+                - kind: tuple_expression
+          kind: call_expression
+    has:
+      stopBy:
+        not:
+          any:
+            - kind: arguments
+            - kind: tuple_expression
+      kind: call_expression
+      inside:
+        any:
+          - kind: arguments
+          - kind: tuple_expression
+      has:
+        stopBy:
+          not:
+            any:
+              - kind: arguments
+              - kind: tuple_expression
+        kind: call_expression
+        inside:
+          any:
+            - kind: arguments
+            - kind: tuple_expression
+        has:
+          stopBy:
+            not:
+              any:
+                - kind: arguments
+                - kind: tuple_expression
+          kind: call_expression
+          inside:
+            any:
+              - kind: arguments
+              - kind: tuple_expression
+          has:
+            kind: arguments
+            has:
+              nthChild: 1
+  Swift:
+    kind: call_expression
+    not:
+      inside:
+        any:
+          - kind: call_suffix
+          - kind: value_arguments
+          - kind: value_argument
+        inside:
+          stopBy:
+            not:
+              any:
+                - kind: call_suffix
+                - kind: value_arguments
+                - kind: value_argument
+          kind: call_expression
+    has:
+      stopBy:
+        not:
+          any:
+            - kind: call_suffix
+            - kind: value_arguments
+            - kind: value_argument
+      kind: call_expression
+      inside:
+        any:
+          - kind: call_suffix
+          - kind: value_arguments
+          - kind: value_argument
+      has:
+        stopBy:
+          not:
+            any:
+              - kind: call_suffix
+              - kind: value_arguments
+              - kind: value_argument
+        kind: call_expression
+        inside:
+          any:
+            - kind: call_suffix
+            - kind: value_arguments
+            - kind: value_argument
+        has:
+          stopBy:
+            not:
+              any:
+                - kind: call_suffix
+                - kind: value_arguments
+                - kind: value_argument
+          kind: call_expression
+          inside:
+            any:
+              - kind: call_suffix
+              - kind: value_arguments
+              - kind: value_argument
+          has:
+            kind: call_suffix
+            has:
+              kind: value_arguments
+              has:
+                nthChild: 1
