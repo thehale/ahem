@@ -111,11 +111,8 @@ bin/ci --fix  # Fix what can be fixed automatically
 ```
 
 Rules live in `rules/`, one file each, paired with snippets in `rule-tests/`.
-A rule reaches only the languages its snippets name, and each language needs
-one snippet the rule flags and one it leaves alone, so adding a language means
-adding its snippets. Whether those snippets hold is what `ahem test` answers,
-so a language whose snippets have stopped holding fails `bin/ci` rather than
-dropping out of the rule.
+A rule reaches only the languages its snippets name, so adding a language
+means adding its snippets. `ahem test` checks them, and `bin/ci` runs it.
 
 ```bash
 cargo run --example ast -- LANGUAGE PATH  # print the tree a matcher sees
