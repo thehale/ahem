@@ -3,7 +3,7 @@
 
 use crate::chunk::{Chunk, chunks};
 use crate::lang::{Lang, MARKUP};
-use crate::rules::Rule;
+use crate::rules::{Entry, Rule};
 use crate::say::say;
 use ast_grep_core::tree_sitter::LanguageExt;
 
@@ -34,15 +34,13 @@ pub fn verify(rules: &[Rule]) -> usize {
 	let mut failures = 0;
 	let mut cases = 0;
 	for rule in rules {
-		for (lang, snippets) in &rule.tests {
-			for snippet in &snippets.invalid {
-				cases += 1;
-				let expectation = Expectation::Finding(snippet.line());
-				failures += check_case(rule, *lang, snippet.source(), expectation);
-			}
-			for source in &snippets.valid {
-				cases += 1;
-				failures += check_case(rule, *lang, source, Expectation::Silence);
+		for (lang, entries) in &rule.tests {
+			for (index, entry) in entries.iter().enumerate() {
+				let place = format!("{}.{lang} entry {}", rule.id, index + 1);
+				for (source, expectation) in expectations(entry) {
+					cases += 1;
+					failures += check_case(rule, *lang, &place, source, expectation);
+				}
 			}
 		}
 	}
@@ -50,12 +48,23 @@ pub fn verify(rules: &[Rule]) -> usize {
 	failures
 }
 
-fn check_case(rule: &Rule, lang: Lang, source: &str, expectation: Expectation) -> usize {
+fn expectations(entry: &Entry) -> impl Iterator<Item = (&str, Expectation)> {
+	let invalid = entry
+		.invalid
+		.iter()
+		.map(|snippet| (snippet.source(), Expectation::Finding(snippet.line())));
+	let valid = entry
+		.valid
+		.iter()
+		.map(|source| (source.as_str(), Expectation::Silence));
+	invalid.chain(valid)
+}
+
+fn check_case(rule: &Rule, lang: Lang, place: &str, source: &str, expectation: Expectation) -> usize {
 	let chunks = chunks(lang.ast_grep(source), Some(MARKUP));
 	if let Some(chunk) = chunks.iter().find(|chunk| is_broken(chunk)) {
 		say(&format!(
-			"FAIL {}.{lang}: snippet is not {} in {source:?}",
-			rule.id,
+			"FAIL {place}: snippet is not {} in {source:?}",
 			chunk.lang()
 		));
 		return 1;
@@ -68,11 +77,7 @@ fn check_case(rule: &Rule, lang: Lang, source: &str, expectation: Expectation) -
 	if expectation.is_met_by(found) {
 		0
 	} else {
-		say(&format!(
-			"FAIL {}.{lang}: {} in {source:?}",
-			rule.id,
-			expectation.describe()
-		));
+		say(&format!("FAIL {place}: {} in {source:?}", expectation.describe()));
 		1
 	}
 }

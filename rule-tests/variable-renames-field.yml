@@ -2,28 +2,26 @@
 # SPDX-License-Identifier: MPL-2.0
 
 gotmpl:
-  invalid:
-    - |
+  - invalid: |
       {{- $image := .image -}}
       {{- $width := math.Min $image.Width .width | int -}}
-    - |
+  - invalid: |
       {{ define "_partials/inline/walk.html" }}
         {{- $page := .page }}
         {{- range .entries }}{{ $page.Title }}{{ end }}
       {{ end }}
-  valid:
-    - |
+  - valid: |
       {{- $width := math.Min $.image.Width .width | int -}}
-    - |
+  - valid: |
       {{- $resource := .resource -}}
       {{- if not $resource -}}
         {{- $resource = partial "page/image-resource.html" . -}}
       {{- end -}}
-    - |
+  - valid: |
       {{- $widths := .widths | default dict -}}
-    - |
+  - valid: |
       {{- $cover := .image -}}
-    - |
+  - valid: |
       {{- $title := .page.Title -}}
-    - |
+  - valid: |
       {{- range .entries }}{{ $name := .name }}{{ $name }}{{ end }}

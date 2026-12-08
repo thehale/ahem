@@ -2,8 +2,7 @@
 # SPDX-License-Identifier: MPL-2.0
 
 Bash:
-  invalid:
-    - |
+  - invalid: |
       f() {
         s1
         s2
@@ -14,8 +13,7 @@ Bash:
         s7
         s8
       }
-  valid:
-    - |
+  - valid: |
       f() {
         s1
         s2
@@ -26,8 +24,7 @@ Bash:
         s7
       }
 C:
-  invalid:
-    - |
+  - invalid: |
       void f() {
         s1();
         s2();
@@ -38,8 +35,7 @@ C:
         s7();
         s8();
       }
-  valid:
-    - |
+  - valid: |
       void f() {
         s1();
         s2();
@@ -50,8 +46,7 @@ C:
         s7();
       }
 Cpp:
-  invalid:
-    - |
+  - invalid: |
       void f() {
         s1();
         s2();
@@ -62,8 +57,7 @@ Cpp:
         s7();
         s8();
       }
-  valid:
-    - |
+  - valid: |
       void f() {
         s1();
         s2();
@@ -74,8 +68,7 @@ Cpp:
         s7();
       }
 CSharp:
-  invalid:
-    - |
+  - invalid: |
       class A {
         public A() {
           S1();
@@ -88,7 +81,7 @@ CSharp:
           S8();
         }
       }
-    - |
+  - invalid: |
       class A {
         void F() {
           S1();
@@ -101,8 +94,7 @@ CSharp:
           S8();
         }
       }
-  valid:
-    - |
+  - valid: |
       class A {
         void F() {
           S1();
@@ -115,8 +107,7 @@ CSharp:
         }
       }
 Dart:
-  invalid:
-    - |
+  - invalid: |
       void f() {
         s1();
         s2();
@@ -127,8 +118,7 @@ Dart:
         s7();
         s8();
       }
-  valid:
-    - |
+  - valid: |
       void f() {
         s1();
         s2();
@@ -139,8 +129,7 @@ Dart:
         s7();
       }
 Elixir:
-  invalid:
-    - |
+  - invalid: |
       def f do
         s1()
         s2()
@@ -151,8 +140,7 @@ Elixir:
         s7()
         s8()
       end
-  valid:
-    - |
+  - valid: |
       def f do
         s1()
         s2()
@@ -163,8 +151,7 @@ Elixir:
         s7()
       end
 Go:
-  invalid:
-    - |
+  - invalid: |
       package m
 
       func f() {
@@ -177,8 +164,7 @@ Go:
       	s7()
       	s8()
       }
-  valid:
-    - |
+  - valid: |
       package m
 
       func f() {
@@ -191,8 +177,7 @@ Go:
       	s7()
       }
 Java:
-  invalid:
-    - |
+  - invalid: |
       class A {
         void f() {
           s1();
@@ -205,8 +190,7 @@ Java:
           s8();
         }
       }
-  valid:
-    - |
+  - valid: |
       class A {
         void f() {
           s1();
@@ -219,8 +203,7 @@ Java:
         }
       }
 JavaScript:
-  invalid:
-    - |
+  - invalid: |
       function f() {
         s1();
         s2();
@@ -231,8 +214,7 @@ JavaScript:
         s7();
         s8();
       }
-  valid:
-    - |
+  - valid: |
       function f() {
         s1();
         s2();
@@ -243,8 +225,7 @@ JavaScript:
         s7();
       }
 Kotlin:
-  invalid:
-    - |
+  - invalid: |
       fun f() {
           s1()
           s2()
@@ -255,8 +236,7 @@ Kotlin:
           s7()
           s8()
       }
-  valid:
-    - |
+  - valid: |
       fun f() {
           s1()
           s2()
@@ -267,8 +247,7 @@ Kotlin:
           s7()
       }
 Lua:
-  invalid:
-    - |
+  - invalid: |
       function f()
         s1()
         s2()
@@ -279,8 +258,7 @@ Lua:
         s7()
         s8()
       end
-  valid:
-    - |
+  - valid: |
       function f()
         s1()
         s2()
@@ -291,8 +269,7 @@ Lua:
         s7()
       end
 Php:
-  invalid:
-    - |
+  - invalid: |
       <?php
       function f() {
         s1();
@@ -304,8 +281,7 @@ Php:
         s7();
         s8();
       }
-  valid:
-    - |
+  - valid: |
       <?php
       function f() {
         s1();
@@ -317,8 +293,7 @@ Php:
         s7();
       }
 Python:
-  invalid:
-    - |
+  - invalid: |
       def f():
           s1()
           s2()
@@ -328,8 +303,7 @@ Python:
           s6()
           s7()
           s8()
-  valid:
-    - |
+  - valid: |
       def f():
           s1()
           s2()
@@ -339,8 +313,7 @@ Python:
           s6()
           s7()
 Ruby:
-  invalid:
-    - |
+  - invalid: |
       class Sync
         def self.run
           s1
@@ -353,7 +326,7 @@ Ruby:
           s8
         end
       end
-    - |
+  - invalid: |
       def f
         s1
         s2
@@ -364,8 +337,7 @@ Ruby:
         s7
         s8
       end
-  valid:
-    - |
+  - valid: |
       def f
         s1
         s2
@@ -376,8 +348,7 @@ Ruby:
         s7
       end
 Rust:
-  invalid:
-    - |
+  - invalid: |
       fn f() {
           s1();
           s2();
@@ -388,8 +359,7 @@ Rust:
           s7();
           s8();
       }
-  valid:
-    - |
+  - valid: |
       fn f() {
           s1();
           s2();
@@ -400,8 +370,7 @@ Rust:
           s7();
       }
 Scala:
-  invalid:
-    - |
+  - invalid: |
       object A {
         def f() = {
           s1()
@@ -414,8 +383,7 @@ Scala:
           s8()
         }
       }
-  valid:
-    - |
+  - valid: |
       object A {
         def f() = {
           s1()
@@ -428,8 +396,7 @@ Scala:
         }
       }
 Solidity:
-  invalid:
-    - |
+  - invalid: |
       contract A {
         function f() public {
           s1();
@@ -442,8 +409,7 @@ Solidity:
           s8();
         }
       }
-  valid:
-    - |
+  - valid: |
       contract A {
         function f() public {
           s1();
@@ -456,8 +422,7 @@ Solidity:
         }
       }
 Swift:
-  invalid:
-    - |
+  - invalid: |
       func f() {
         s1()
         s2()
@@ -468,8 +433,7 @@ Swift:
         s7()
         s8()
       }
-  valid:
-    - |
+  - valid: |
       func f() {
         s1()
         s2()
@@ -480,8 +444,7 @@ Swift:
         s7()
       }
 Tsx:
-  invalid:
-    - |
+  - invalid: |
       function f() {
         s1();
         s2();
@@ -492,8 +455,7 @@ Tsx:
         s7();
         s8();
       }
-  valid:
-    - |
+  - valid: |
       function f() {
         s1();
         s2();
@@ -504,8 +466,7 @@ Tsx:
         s7();
       }
 TypeScript:
-  invalid:
-    - |
+  - invalid: |
       function f() {
         s1();
         s2();
@@ -516,8 +477,7 @@ TypeScript:
         s7();
         s8();
       }
-  valid:
-    - |
+  - valid: |
       function f() {
         s1();
         s2();

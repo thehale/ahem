@@ -9,6 +9,7 @@ use ast_grep_config::{
 use ast_grep_core::replacer::TemplateFix;
 use include_dir::{Dir, include_dir};
 use serde::Deserialize;
+use serde::de::DeserializeOwned;
 use std::collections::BTreeMap;
 
 static RULES: Dir = include_dir!("$CARGO_MANIFEST_DIR/rules");
@@ -34,12 +35,36 @@ struct Tailored {
 	rule: serde_yaml::Mapping,
 }
 
-#[derive(Deserialize, Default)]
-pub struct Snippets {
-	#[serde(default)]
-	pub valid: Vec<String>,
-	#[serde(default)]
-	pub invalid: Vec<Flagged>,
+#[derive(Deserialize)]
+#[serde(try_from = "serde_yaml::Mapping")]
+pub struct Entry {
+	pub invalid: Option<Flagged>,
+	pub valid: Option<String>,
+}
+
+impl TryFrom<serde_yaml::Mapping> for Entry {
+	type Error = String;
+
+	fn try_from(entry: serde_yaml::Mapping) -> Result<Self, String> {
+		let keys: Vec<Option<&str>> = entry.keys().map(serde_yaml::Value::as_str).collect();
+		match keys.as_slice() {
+			[Some("invalid")] | [Some("valid")] | [Some("invalid"), Some("valid")] => Ok(Entry {
+				invalid: field(&entry, "invalid")?,
+				valid: field(&entry, "valid")?,
+			}),
+			[Some("valid"), Some("invalid")] => Err("write invalid before valid in an entry".to_string()),
+			_ => Err("an entry holds invalid, valid, or both, and nothing else".to_string()),
+		}
+	}
+}
+
+fn field<T: DeserializeOwned>(entry: &serde_yaml::Mapping, key: &str) -> Result<Option<T>, String> {
+	entry
+		.get(key)
+		.cloned()
+		.map(serde_yaml::from_value)
+		.transpose()
+		.map_err(|error| format!("{key}: {error}"))
 }
 
 #[derive(Deserialize)]
@@ -68,7 +93,7 @@ pub struct Rule {
 	pub id: String,
 	pub severity: Severity,
 	pub matchers: BTreeMap<Lang, RuleConfig<Lang>>,
-	pub tests: BTreeMap<Lang, Snippets>,
+	pub tests: BTreeMap<Lang, Vec<Entry>>,
 }
 
 pub fn compile() -> Result<Vec<Rule>, String> {
@@ -96,7 +121,7 @@ fn check_name(id: &str, stem: &std::ffi::OsStr) -> Result<(), String> {
 	))
 }
 
-fn tests(name: &std::ffi::OsStr) -> Result<BTreeMap<Lang, Snippets>, String> {
+fn tests(name: &std::ffi::OsStr) -> Result<BTreeMap<Lang, Vec<Entry>>, String> {
 	let file = TESTS
 		.get_file(name)
 		.ok_or_else(|| format!("rule-tests/{} is missing", name.to_string_lossy()))?;
@@ -104,10 +129,10 @@ fn tests(name: &std::ffi::OsStr) -> Result<BTreeMap<Lang, Snippets>, String> {
 	from_str(text).map_err(|error| format!("{}: {error}", file.path().display()))
 }
 
-fn assemble(definition: Authored, tests: BTreeMap<Lang, Snippets>) -> Result<Rule, String> {
+fn assemble(definition: Authored, tests: BTreeMap<Lang, Vec<Entry>>) -> Result<Rule, String> {
 	let mut matchers = BTreeMap::new();
-	for (lang, snippets) in &tests {
-		check_evidence(&definition.id, *lang, snippets)?;
+	for (lang, entries) in &tests {
+		check_evidence(&definition.id, *lang, entries)?;
 		let rule_config =
 			matcher(&definition, *lang).map_err(|error| format!("{}.{lang}: {error}", definition.id))?;
 		matchers.insert(*lang, rule_config);
@@ -123,16 +148,18 @@ fn assemble(definition: Authored, tests: BTreeMap<Lang, Snippets>) -> Result<Rul
 	})
 }
 
-fn check_evidence(id: &str, lang: Lang, snippets: &Snippets) -> Result<(), String> {
-	match snippets.invalid.is_empty() || snippets.valid.is_empty() {
-		true => Err(format!(
-			"{id}.{lang}: a language needs a snippet the rule flags and one it leaves alone"
+fn check_evidence(id: &str, lang: Lang, entries: &[Entry]) -> Result<(), String> {
+	let flags = entries.iter().any(|entry| entry.invalid.is_some());
+	let passes = entries.iter().any(|entry| entry.valid.is_some());
+	match flags && passes {
+		true => Ok(()),
+		false => Err(format!(
+			"{id}.{lang}: each language needs an invalid snippet and a valid one"
 		)),
-		false => Ok(()),
 	}
 }
 
-fn check_tailoring(id: &str, lang: Lang, tests: &BTreeMap<Lang, Snippets>) -> Result<(), String> {
+fn check_tailoring(id: &str, lang: Lang, tests: &BTreeMap<Lang, Vec<Entry>>) -> Result<(), String> {
 	match tests.contains_key(&lang) {
 		true => Ok(()),
 		false => Err(format!("{id}: {lang} is tailored but has no snippets")),
@@ -286,6 +313,49 @@ languages:
 			matcher(&definition, Lang::Builtin(SupportLang::Go)).err(),
 			Some("the message names $N, which the matcher does not capture".to_string())
 		);
+	}
+
+	#[test]
+	fn reads_a_pair_as_the_flagged_snippet_and_its_rewrite() {
+		let entry: Entry = from_str("invalid: f(true)\nvalid: f(retry)\n").unwrap();
+		assert_eq!(
+			entry.invalid.map(|flagged| flagged.source().to_string()),
+			Some("f(true)".to_string())
+		);
+		assert_eq!(entry.valid, Some("f(retry)".to_string()));
+	}
+
+	#[test]
+	fn refuses_an_entry_writing_valid_before_invalid() {
+		assert_eq!(
+			entry_error("valid: f(retry)\ninvalid: f(true)\n"),
+			"write invalid before valid in an entry"
+		);
+	}
+
+	#[test]
+	fn refuses_an_entry_holding_another_key() {
+		assert_eq!(
+			entry_error("invalid: f(true)\nnote: why\n"),
+			"an entry holds invalid, valid, or both, and nothing else"
+		);
+	}
+
+	#[test]
+	fn refuses_an_empty_entry() {
+		assert_eq!(
+			entry_error("{}"),
+			"an entry holds invalid, valid, or both, and nothing else"
+		);
+	}
+
+	#[test]
+	fn refuses_an_entry_with_an_empty_snippet() {
+		assert!(from_str::<Entry>("invalid: f(true)\nvalid:\n").is_err());
+	}
+
+	fn entry_error(text: &str) -> String {
+		from_str::<Entry>(text).err().unwrap().to_string()
 	}
 
 	fn sample() -> Authored {

@@ -54,8 +54,10 @@ have caught, so the decision rests on the evidence.
 ## Steps
 
 1. Write the generic matcher under `rule:` in `rules/<name>.yml`.
-2. Write `rule-tests/<name>.yml`: per language, one snippet the rule flags and
-   one it leaves alone. A language reaches the rule from here and nowhere
+2. Write `rule-tests/<name>.yml` in the shape of
+   `rule-tests/argument-names-nothing.yml`. An entry holding both snippets
+   pairs the flagged code with its rewrite, so a reader can judge whether the
+   rewrite reads better. A language reaches the rule from here and nowhere
    else, so a `languages:` block for a language with no snippets fails the
    build, and a language with snippets and no block gets the generic matcher.
 3. `cargo build --release`, then `target/release/ahem test`, then `bin/ci`.
@@ -86,7 +88,7 @@ A file can hold code in a language other than its own, and the engine hands
 each such chunk to the grammar that owns it. Only that grammar's rules see the
 chunk, so a rule reaches nested code through the nested language's snippets and
 nothing else. A snippet written in the outer language tests the handoff, and an
-`invalid:` entry written as a `line` and a `source` pins the line of the outer
+`invalid` snippet written as a `line` and a `source` pins the line of the outer
 file the finding lands on. Keying a snippet under the outer language reaches
 that language too, so it needs a matcher that compiles against its grammar.
 

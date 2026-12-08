@@ -2,133 +2,104 @@
 # SPDX-License-Identifier: MPL-2.0
 
 Bash:
-  invalid:
-    - "# shellcheck disable=SC2034"
-    - "# shellcheck disable=SC2016  # $id is a jq variable"
-  valid:
-    - "# shellcheck source=bin/lib/colors"
-    - "# shellcheck shell=bash"
-    - "# # shellcheck disable=SC2034"
-    - "# a thing"
+  - invalid: "# shellcheck disable=SC2034"
+  - invalid: "# shellcheck disable=SC2016  # $id is a jq variable"
+  - valid: "# shellcheck source=bin/lib/colors"
+  - valid: "# shellcheck shell=bash"
+  - valid: "# # shellcheck disable=SC2034"
+  - valid: "# a thing"
 C:
-  invalid:
-    - "int x; // NOLINT(readability-identifier-naming)"
-    - "/* NOLINTNEXTLINE */"
-    - "// cppcheck-suppress nullPointer"
-  valid:
-    - "// a thing"
+  - invalid: "int x; // NOLINT(readability-identifier-naming)"
+  - invalid: "/* NOLINTNEXTLINE */"
+  - invalid: "// cppcheck-suppress nullPointer"
+  - valid: "// a thing"
 Cpp:
-  invalid:
-    - "#include <foo.h>  // NOLINT(build/include_directory)"
-    - "// NOLINTBEGIN(modernize-use-auto)"
-  valid:
-    - "// a thing"
+  - invalid: "#include <foo.h>  // NOLINT(build/include_directory)"
+  - invalid: "// NOLINTBEGIN(modernize-use-auto)"
+  - valid: "// a thing"
 CSharp:
-  invalid:
-    - "// ReSharper disable once UnusedMember.Local"
-    - "// ReSharper disable InconsistentNaming"
-  valid:
-    - "// ReSharper restore InconsistentNaming"
+  - invalid: "// ReSharper disable once UnusedMember.Local"
+  - invalid: "// ReSharper disable InconsistentNaming"
+  - valid: "// ReSharper restore InconsistentNaming"
 Css:
-  invalid:
-    - "/* stylelint-disable no-descending-specificity */"
-    - |
+  - invalid: "/* stylelint-disable no-descending-specificity */"
+  - invalid: |
       a {
         /* stylelint-disable-next-line color-no-hex */
         color: #fff;
       }
-  valid:
-    - "/* stylelint-enable no-descending-specificity */"
+  - valid: "/* stylelint-enable no-descending-specificity */"
 Dart:
-  invalid:
-    - "// ignore: unused_import"
-    - "// ignore_for_file: avoid_print"
-  valid:
-    - "// ignored: the rest"
+  - invalid: "// ignore: unused_import"
+  - invalid: "// ignore_for_file: avoid_print"
+  - valid: "// ignored: the rest"
 Elixir:
-  invalid:
-    - "# credo:disable-for-next-line Credo.Check.Refactor.Nesting"
-    - "# credo:disable-for-this-file"
-  valid:
-    - "# credo:enable-for-next-line"
+  - invalid: "# credo:disable-for-next-line Credo.Check.Refactor.Nesting"
+  - invalid: "# credo:disable-for-this-file"
+  - valid: "# credo:enable-for-next-line"
 Go:
-  invalid:
-    - |
+  - invalid: |
       package m
       //nolint:errcheck
-    - |
+  - invalid: |
       package m
       //lint:ignore SA4006 the value is read in a test
-    - |
+  - invalid: |
       package m
       // #nosec G404 -- not used for secrets
-  valid:
-    - |
+  - valid: |
       //go:generate stringer -type=Kind
       package m
-    - |
+  - valid: |
       package m
       // lint: the rest of this file
 Hcl:
-  invalid:
-    - "# tflint-ignore: aws_instance_invalid_type"
-    - "# checkov:skip=CKV_AWS_20: the bucket is public on purpose"
-    - "# trivy:ignore:AVD-AWS-0086"
-    - "# tfsec:ignore:aws-s3-enable-bucket-logging"
-  valid:
-    - "# a thing"
+  - invalid: "# tflint-ignore: aws_instance_invalid_type"
+  - invalid: "# checkov:skip=CKV_AWS_20: the bucket is public on purpose"
+  - invalid: "# trivy:ignore:AVD-AWS-0086"
+  - invalid: "# tfsec:ignore:aws-s3-enable-bucket-logging"
+  - valid: "# a thing"
 Java:
-  invalid:
-    - "int x = 1; // NOPMD - read reflectively"
-    - "// CHECKSTYLE:OFF"
-    - "//noinspection unchecked"
-  valid:
-    - "// CHECKSTYLE:ON"
+  - invalid: "int x = 1; // NOPMD - read reflectively"
+  - invalid: "// CHECKSTYLE:OFF"
+  - invalid: "//noinspection unchecked"
+  - valid: "// CHECKSTYLE:ON"
 JavaScript:
-  invalid:
-    - "// eslint-disable-next-line no-console"
-    - "/* eslint-disable */"
-    - "// biome-ignore lint/style/useConst: reassigned later"
-    - "//oxlint-disable-next-line no-console"
-    - "// deno-lint-ignore no-explicit-any"
-    - "// $FlowFixMe: the types disagree"
-  valid:
-    - "/* eslint-enable */"
-    - "/* eslint-env node */"
-    - "// run eslint-disable only on generated files"
-    - "// @flow"
+  - invalid: "// eslint-disable-next-line no-console"
+  - invalid: "/* eslint-disable */"
+  - invalid: "// biome-ignore lint/style/useConst: reassigned later"
+  - invalid: "//oxlint-disable-next-line no-console"
+  - invalid: "// deno-lint-ignore no-explicit-any"
+  - invalid: "// $FlowFixMe: the types disagree"
+  - valid: "/* eslint-enable */"
+  - valid: "/* eslint-env node */"
+  - valid: "// run eslint-disable only on generated files"
+  - valid: "// @flow"
 Kotlin:
-  invalid:
-    - "// ktlint-disable no-wildcard-imports"
-    - "//noinspection UNCHECKED_CAST"
-  valid:
-    - "// ktlint-enable no-wildcard-imports"
+  - invalid: "// ktlint-disable no-wildcard-imports"
+  - invalid: "//noinspection UNCHECKED_CAST"
+  - valid: "// ktlint-enable no-wildcard-imports"
 Lua:
-  invalid:
-    - "local x = 1 -- luacheck: ignore 211"
-    - "-- luacheck: push ignore"
-    - "-- selene: allow(unused_variable)"
-    - "---@diagnostic disable-next-line: undefined-global"
-  valid:
-    - "-- luacheck: globals vim"
-    - "---@diagnostic enable: undefined-global"
+  - invalid: "local x = 1 -- luacheck: ignore 211"
+  - invalid: "-- luacheck: push ignore"
+  - invalid: "-- selene: allow(unused_variable)"
+  - invalid: "---@diagnostic disable-next-line: undefined-global"
+  - valid: "-- luacheck: globals vim"
+  - valid: "---@diagnostic enable: undefined-global"
 Markdown:
-  invalid:
-    - "<!-- markdownlint-disable MD013 -->"
-    - "<!-- vale off -->"
-    - "<!-- vale Google.Headings = NO -->"
-    - "<!-- textlint-disable -->"
-  valid:
-    - "<!-- markdownlint-restore -->"
-    - "<!-- markdownlint-configure-file { \"MD013\": false } -->"
-    - "<!-- vale on -->"
-    - "<!-- vale Google.Headings = YES -->"
+  - invalid: "<!-- markdownlint-disable MD013 -->"
+  - invalid: "<!-- vale off -->"
+  - invalid: "<!-- vale Google.Headings = NO -->"
+  - invalid: "<!-- textlint-disable -->"
+  - valid: "<!-- markdownlint-restore -->"
+  - valid: "<!-- markdownlint-configure-file { \"MD013\": false } -->"
+  - valid: "<!-- vale on -->"
+  - valid: "<!-- vale Google.Headings = YES -->"
 Php:
-  invalid:
-    - "<?php // phpcs:ignore Generic.Files.LineLength"
-    - "<?php // phpcs:disable"
-    - "<?php /** @phpstan-ignore-next-line */"
-    - |
+  - invalid: "<?php // phpcs:ignore Generic.Files.LineLength"
+  - invalid: "<?php // phpcs:disable"
+  - invalid: "<?php /** @phpstan-ignore-next-line */"
+  - invalid: |
       <?php
       /**
        * Returns the user's display name.
@@ -136,83 +107,66 @@ Php:
        * @psalm-suppress InvalidReturnType
        */
       function name() {}
-  valid:
-    - "<?php // phpcs:enable"
-    - |
+  - valid: "<?php // phpcs:enable"
+  - valid: |
       <?php
       /**
        * Returns the user's display name.
        */
       function name() {}
 Python:
-  invalid:
-    - "x = 1  # noqa: E501"
-    - "# noqa"
-    - "# ruff: noqa"
-    - "x = f()  # type: ignore[attr-defined]"
-    - "x = f()  # pyright: ignore[reportCallIssue]"
-    - "x = f()  # pyre-ignore[16]"
-    - "x = f()  # pyrefly: ignore"
-    - "# pytype: disable=attribute-error"
-    - "# mypy: ignore-errors"
-    - "# pylint: disable=too-many-branches"
-    - "assert x  # nosec B101"
-    - "x = f()  # pragma: no cover  # noqa: BLE001"
-    - "x = f()  # type: str  # type: ignore[attr-defined]"
-  valid:
-    - "# pylint: enable=too-many-branches"
-    - "# mypy: disallow-untyped-defs"
-    - "# pytype: enable=attribute-error"
-    - "# a thing"
+  - invalid: "x = 1  # noqa: E501"
+  - invalid: "# noqa"
+  - invalid: "# ruff: noqa"
+  - invalid: "x = f()  # type: ignore[attr-defined]"
+  - invalid: "x = f()  # pyright: ignore[reportCallIssue]"
+  - invalid: "x = f()  # pyre-ignore[16]"
+  - invalid: "x = f()  # pyrefly: ignore"
+  - invalid: "# pytype: disable=attribute-error"
+  - invalid: "# mypy: ignore-errors"
+  - invalid: "# pylint: disable=too-many-branches"
+  - invalid: "assert x  # nosec B101"
+  - invalid: "x = f()  # pragma: no cover  # noqa: BLE001"
+  - invalid: "x = f()  # type: str  # type: ignore[attr-defined]"
+  - valid: "# pylint: enable=too-many-branches"
+  - valid: "# mypy: disallow-untyped-defs"
+  - valid: "# pytype: enable=attribute-error"
+  - valid: "# a thing"
 Ruby:
-  invalid:
-    - "# rubocop:disable Metrics/MethodLength"
-    - "# rubocop:todo Style/Documentation"
-    - "# standard:disable Style/StringLiterals"
-  valid:
-    - "# rubocop:enable Metrics/MethodLength"
+  - invalid: "# rubocop:disable Metrics/MethodLength"
+  - invalid: "# rubocop:todo Style/Documentation"
+  - invalid: "# standard:disable Style/StringLiterals"
+  - valid: "# rubocop:enable Metrics/MethodLength"
 Scala:
-  invalid:
-    - "// scalastyle:off magic.number"
-    - "val x = 1 // scalastyle:ignore"
-    - "/* scalafix:off */"
-    - "val y = 2 // scalafix:ok DisableSyntax.var"
-  valid:
-    - "// scalastyle:on magic.number"
-    - "// scalafix:on"
+  - invalid: "// scalastyle:off magic.number"
+  - invalid: "val x = 1 // scalastyle:ignore"
+  - invalid: "/* scalafix:off */"
+  - invalid: "val y = 2 // scalafix:ok DisableSyntax.var"
+  - valid: "// scalastyle:on magic.number"
+  - valid: "// scalafix:on"
 Solidity:
-  invalid:
-    - "// solhint-disable-next-line avoid-low-level-calls"
-    - "/* solhint-disable */"
-    - "// slither-disable-next-line reentrancy-eth"
-  valid:
-    - "// solhint-enable"
+  - invalid: "// solhint-disable-next-line avoid-low-level-calls"
+  - invalid: "/* solhint-disable */"
+  - invalid: "// slither-disable-next-line reentrancy-eth"
+  - valid: "// solhint-enable"
 Swift:
-  invalid:
-    - "// swiftlint:disable:next force_cast"
-    - "/* swiftlint:disable line_length */"
-    - "// periphery:ignore"
-  valid:
-    - "// swiftlint:enable line_length"
+  - invalid: "// swiftlint:disable:next force_cast"
+  - invalid: "/* swiftlint:disable line_length */"
+  - invalid: "// periphery:ignore"
+  - valid: "// swiftlint:enable line_length"
 Tsx:
-  invalid:
-    - "// @ts-ignore"
-  valid:
-    - "// @ts-check"
+  - invalid: "// @ts-ignore"
+  - valid: "// @ts-check"
 TypeScript:
-  invalid:
-    - "// @ts-expect-error the types disagree"
-    - "// @ts-nocheck"
-    - "// tslint:disable-next-line:no-bitwise"
-  valid:
-    - "// @ts-check"
+  - invalid: "// @ts-expect-error the types disagree"
+  - invalid: "// @ts-nocheck"
+  - invalid: "// tslint:disable-next-line:no-bitwise"
+  - valid: "// @ts-check"
 Yaml:
-  invalid:
-    - "# yamllint disable-line rule:line-length"
-    - "# yamllint disable rule:truthy"
-    - "uses: actions/checkout@v4 # zizmor: ignore[unpinned-uses]"
-    - "# checkov:skip=CKV_K8S_40: the image runs as root on purpose"
-    - "# kics-scan ignore-line"
-  valid:
-    - "# yamllint enable rule:truthy"
-    - "#   # rubocop:disable Style/Documentation"
+  - invalid: "# yamllint disable-line rule:line-length"
+  - invalid: "# yamllint disable rule:truthy"
+  - invalid: "uses: actions/checkout@v4 # zizmor: ignore[unpinned-uses]"
+  - invalid: "# checkov:skip=CKV_K8S_40: the image runs as root on purpose"
+  - invalid: "# kics-scan ignore-line"
+  - valid: "# yamllint enable rule:truthy"
+  - valid: "#   # rubocop:disable Style/Documentation"

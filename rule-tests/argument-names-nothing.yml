@@ -2,137 +2,95 @@
 # SPDX-License-Identifier: MPL-2.0
 
 C:
-  invalid:
-    - "void g() { f(true); }"
-  valid:
-    - "void g() { f(retry); }"
-    - "void g() { bool retry = true; }"
+  - invalid: "void g() { f(true); }"
+    valid: "void g() { f(retry); }"
+  - valid: "void g() { bool retry = true; }"
 Cpp:
-  invalid:
-    - "void g() { f(false); }"
-  valid:
-    - "void g() { f(retry); }"
+  - invalid: "void g() { f(false); }"
+    valid: "void g() { f(retry); }"
 CSharp:
-  invalid:
-    - "class A { void G() { F(true); } }"
-  valid:
-    - "class A { void G() { F(Retry); } }"
-    - "class A { bool retry = true; }"
+  - invalid: "class A { void G() { F(true); } }"
+    valid: "class A { void G() { F(Retry); } }"
+  - valid: "class A { bool retry = true; }"
 Dart:
-  invalid:
-    - "void g() { f(true); }"
-  valid:
-    - "void g() { f(retry); }"
-    - "var retry = true;"
+  - invalid: "void g() { f(true); }"
+    valid: "void g() { f(retry); }"
+  - valid: "var retry = true;"
 Elixir:
-  invalid:
-    - "f(true)"
-  valid:
-    - "f(retry)"
-    - "enabled = true"
+  - invalid: "f(true)"
+    valid: "f(retry)"
+  - valid: "enabled = true"
 Go:
-  invalid:
-    - |
+  - invalid: |
       package m
       func g() { f(true) }
-  valid:
-    - |
+    valid: |
       package m
       func g() { f(retry) }
-    - |
+  - valid: |
       package m
       var retry = true
 Hcl:
-  invalid:
-    - "a = f(true)"
-  valid:
-    - "a = f(retry)"
-    - "a = true"
+  - invalid: "a = f(true)"
+    valid: "a = f(retry)"
+  - valid: "a = true"
 Java:
-  invalid:
-    - "class A { void g() { f(true); } }"
-  valid:
-    - "class A { void g() { f(RETRY); } }"
-    - "class A { boolean retry = true; }"
+  - invalid: "class A { void g() { f(true); } }"
+    valid: "class A { void g() { f(RETRY); } }"
+  - valid: "class A { boolean retry = true; }"
 JavaScript:
-  invalid:
-    - "save(true);"
-  valid:
-    - "save(retry);"
-    - "const retry = true;"
+  - invalid: "save(true);"
+    valid: "save(retry);"
+  - valid: "const retry = true;"
 Kotlin:
-  invalid:
-    - "fun g() { f(true) }"
-  valid:
-    - "fun g() { f(retry) }"
-    - "val retry = true"
+  - invalid: "fun g() { f(true) }"
+    valid: "fun g() { f(retry) }"
+  - valid: "val retry = true"
 Lua:
-  invalid:
-    - "f(true)"
-  valid:
-    - "f(retry)"
-    - "local retry = true"
+  - invalid: "f(true)"
+    valid: "f(retry)"
+  - valid: "local retry = true"
 Nix:
-  invalid:
-    - "f true"
-  valid:
-    - "f retry"
-    - "{ retry = true; }"
+  - invalid: "f true"
+    valid: "f retry"
+  - valid: "{ retry = true; }"
 Php:
-  invalid:
-    - |
+  - invalid: |
       <?php
       f(true);
-  valid:
-    - |
+    valid: |
       <?php
       f($retry);
-    - |
+  - valid: |
       <?php
       $retry = true;
 Python:
-  invalid:
-    - "save(True)"
-  valid:
-    - "save(retry)"
-    - "retry = True"
+  - invalid: "save(True)"
+    valid: "save(retry)"
+  - valid: "retry = True"
 Ruby:
-  invalid:
-    - "save(true)"
-  valid:
-    - "save(retry)"
-    - "enabled = true"
+  - invalid: "save(true)"
+    valid: "save(retry)"
+  - valid: "enabled = true"
 Rust:
-  invalid:
-    - "fn g() { save(true); }"
-  valid:
-    - "fn g() { save(retry); }"
-    - "fn g() -> bool { Ok(true) }"
-    - "fn g() { let retry = true; }"
+  - invalid: "fn g() { save(true); }"
+    valid: "fn g() { save(retry); }"
+  - valid: "fn g() -> bool { Ok(true) }"
+  - valid: "fn g() { let retry = true; }"
 Scala:
-  invalid:
-    - "object A { def g() = f(true) }"
-  valid:
-    - "object A { def g() = f(retry) }"
-    - "object A { val retry = true }"
+  - invalid: "object A { def g() = f(true) }"
+    valid: "object A { def g() = f(retry) }"
+  - valid: "object A { val retry = true }"
 Solidity:
-  invalid:
-    - "contract A { function g() public { f(true); } }"
-  valid:
-    - "contract A { function g() public { f(retry); } }"
+  - invalid: "contract A { function g() public { f(true); } }"
+    valid: "contract A { function g() public { f(retry); } }"
 Swift:
-  invalid:
-    - "f(true)"
-  valid:
-    - "f(retry)"
-    - "let retry = true"
+  - invalid: "f(true)"
+    valid: "f(retry)"
+  - valid: "let retry = true"
 Tsx:
-  invalid:
-    - "save(true);"
-  valid:
-    - "save(retry);"
+  - invalid: "save(true);"
+    valid: "save(retry);"
 TypeScript:
-  invalid:
-    - "save(true);"
-  valid:
-    - "save(retry);"
+  - invalid: "save(true);"
+    valid: "save(retry);"

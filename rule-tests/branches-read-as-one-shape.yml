@@ -2,16 +2,14 @@
 # SPDX-License-Identifier: MPL-2.0
 
 C:
-  invalid:
-    - |
+  - invalid: |
       int f(int n) {
         if (n < 0) {
           return 0;
         }
         return n;
       }
-  valid:
-    - |
+  - valid: |
       int f(int n) {
         if (n < 0) {
           return 0;
@@ -20,16 +18,14 @@ C:
         }
       }
 Cpp:
-  invalid:
-    - |
+  - invalid: |
       int f(int n) {
         if (n < 0) {
           return 0;
         }
         return n;
       }
-  valid:
-    - |
+  - valid: |
       int f(int n) {
         if (n < 0) {
           return 0;
@@ -38,8 +34,7 @@ Cpp:
         }
       }
 CSharp:
-  invalid:
-    - |
+  - invalid: |
       class A {
         int F(int n) {
           if (n < 0) {
@@ -48,8 +43,7 @@ CSharp:
           return n;
         }
       }
-  valid:
-    - |
+  - valid: |
       class A {
         int F(int n) {
           if (n < 0) {
@@ -60,16 +54,14 @@ CSharp:
         }
       }
 Dart:
-  invalid:
-    - |
+  - invalid: |
       int f(int n) {
         if (n < 0) {
           return 0;
         }
         return n;
       }
-  valid:
-    - |
+  - valid: |
       int f(int n) {
         if (n < 0) {
           return 0;
@@ -78,16 +70,14 @@ Dart:
         }
       }
 Go:
-  invalid:
-    - |
+  - invalid: |
       func f(a []int) int {
       	if len(a) == 0 {
       		return 0
       	}
       	return a[0]
       }
-  valid:
-    - |
+  - valid: |
       func f(a []int) int {
       	if len(a) == 0 {
       		return 0
@@ -96,8 +86,7 @@ Go:
       	}
       }
 Java:
-  invalid:
-    - |
+  - invalid: |
       class A {
         int f(int n) {
           if (n < 0) {
@@ -106,8 +95,7 @@ Java:
           return n;
         }
       }
-  valid:
-    - |
+  - valid: |
       class A {
         int f(int n) {
           if (n < 0) {
@@ -118,16 +106,14 @@ Java:
         }
       }
 JavaScript:
-  invalid:
-    - |
+  - invalid: |
       function f(a) {
         if (!a) {
           return 0;
         }
         return a.size;
       }
-  valid:
-    - |
+  - valid: |
       function f(a) {
         if (!a) {
           return 0;
@@ -136,16 +122,14 @@ JavaScript:
         }
       }
 Kotlin:
-  invalid:
-    - |
+  - invalid: |
       fun f(n: Int): Int {
           if (n < 0) {
               return 0
           }
           return n
       }
-  valid:
-    - |
+  - valid: |
       fun f(n: Int): Int {
           if (n < 0) {
               return 0
@@ -154,16 +138,14 @@ Kotlin:
           }
       }
 Lua:
-  invalid:
-    - |
+  - invalid: |
       function f(n)
         if n < 0 then
           return 0
         end
         return n
       end
-  valid:
-    - |
+  - valid: |
       function f(n)
         if n < 0 then
           return 0
@@ -172,8 +154,7 @@ Lua:
         end
       end
 Php:
-  invalid:
-    - |
+  - invalid: |
       <?php
       function f($n) {
         if ($n < 0) {
@@ -181,8 +162,7 @@ Php:
         }
         return $n;
       }
-  valid:
-    - |
+  - valid: |
       <?php
       function f($n) {
         if ($n < 0) {
@@ -192,30 +172,26 @@ Php:
         }
       }
 Python:
-  invalid:
-    - |
+  - invalid: |
       def f(a):
           if not a:
               return 0
           return len(a)
-  valid:
-    - |
+  - valid: |
       def f(a):
           if not a:
               return 0
           else:
               return len(a)
 Ruby:
-  invalid:
-    - |
+  - invalid: |
       def f(a)
         if a.empty?
           return 0
         end
         return a[0]
       end
-  valid:
-    - |
+  - valid: |
       def f(a)
         if a.empty?
           return 0
@@ -224,16 +200,14 @@ Ruby:
         end
       end
 Rust:
-  invalid:
-    - |
+  - invalid: |
       fn f(a: &[i32]) -> i32 {
           if a.is_empty() {
               return 0;
           }
           return a[0];
       }
-  valid:
-    - |
+  - valid: |
       fn f(a: &[i32]) -> i32 {
           if a.is_empty() {
               return 0;
@@ -242,8 +216,7 @@ Rust:
           }
       }
 Solidity:
-  invalid:
-    - |
+  - invalid: |
       contract A {
         function f(uint n) public returns (uint) {
           if (n == 0) {
@@ -252,8 +225,7 @@ Solidity:
           return n;
         }
       }
-  valid:
-    - |
+  - valid: |
       contract A {
         function f(uint n) public returns (uint) {
           if (n == 0) {
@@ -264,16 +236,14 @@ Solidity:
         }
       }
 Swift:
-  invalid:
-    - |
+  - invalid: |
       func f(n: Int) -> Int {
         if n < 0 {
           return 0
         }
         return n
       }
-  valid:
-    - |
+  - valid: |
       func f(n: Int) -> Int {
         if n < 0 {
           return 0
@@ -282,16 +252,14 @@ Swift:
         }
       }
 Tsx:
-  invalid:
-    - |
+  - invalid: |
       function f(a) {
         if (!a) {
           return 0;
         }
         return a.size;
       }
-  valid:
-    - |
+  - valid: |
       function f(a) {
         if (!a) {
           return 0;
@@ -300,16 +268,14 @@ Tsx:
         }
       }
 TypeScript:
-  invalid:
-    - |
+  - invalid: |
       function f(a: number[]) {
         if (!a) {
           return 0;
         }
         return a[0];
       }
-  valid:
-    - |
+  - valid: |
       function f(a: number[]) {
         if (!a) {
           return 0;

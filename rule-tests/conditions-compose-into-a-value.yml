@@ -2,8 +2,7 @@
 # SPDX-License-Identifier: MPL-2.0
 
 C:
-  invalid:
-    - |
+  - invalid: |
       int f(int a, int b) {
         int result = 0;
         if (a != b) {
@@ -11,12 +10,11 @@ C:
         }
         return result;
       }
-  valid:
-    - |
+  - valid: |
       int f(int a, int b) {
         return a != b;
       }
-    - |
+  - valid: |
       int f(int a, int n) {
         int total = 0;
         for (int i = 0; i < n; i++) {
@@ -25,8 +23,7 @@ C:
         return total;
       }
 Cpp:
-  invalid:
-    - |
+  - invalid: |
       int f(int a, int b) {
         int result = 0;
         if (a != b) {
@@ -34,14 +31,12 @@ Cpp:
         }
         return result;
       }
-  valid:
-    - |
+  - valid: |
       int f(int a, int b) {
         return a != b;
       }
 CSharp:
-  invalid:
-    - |
+  - invalid: |
       class A {
         int F(int a, int b) {
           int result = 0;
@@ -51,16 +46,14 @@ CSharp:
           return result;
         }
       }
-  valid:
-    - |
+  - valid: |
       class A {
         bool F(int a, int b) {
           return a != b;
         }
       }
 Dart:
-  invalid:
-    - |
+  - invalid: |
       int f(int a, int b) {
         var result = 0;
         if (a != b) {
@@ -68,14 +61,12 @@ Dart:
         }
         return result;
       }
-  valid:
-    - |
+  - valid: |
       bool f(int a, int b) {
         return a != b;
       }
 Go:
-  invalid:
-    - |
+  - invalid: |
       func f(a int, b int) bool {
       	result := false
       	if a != b {
@@ -83,7 +74,7 @@ Go:
       	}
       	return result
       }
-    - |
+  - invalid: |
       func f(a int, b int) bool {
       	result := true
       	if a != b {
@@ -91,7 +82,7 @@ Go:
       	}
       	return result
       }
-    - |
+  - invalid: |
       func f(a int, b int) int {
       	count := 0
       	if a != b {
@@ -99,14 +90,12 @@ Go:
       	}
       	return count
       }
-  valid:
-    - |
+  - valid: |
       func f(a int, b int) bool {
       	return a != b
       }
 Java:
-  invalid:
-    - |
+  - invalid: |
       class A {
         int f(int a, int b) {
           int result = 0;
@@ -116,16 +105,14 @@ Java:
           return result;
         }
       }
-  valid:
-    - |
+  - valid: |
       class A {
         boolean f(int a, int b) {
           return a != b;
         }
       }
 JavaScript:
-  invalid:
-    - |
+  - invalid: |
       function f(a, b) {
         let result = false;
         if (a !== b) {
@@ -133,7 +120,7 @@ JavaScript:
         }
         return result;
       }
-    - |
+  - invalid: |
       function f(a, b) {
         let result = true;
         if (a !== b) {
@@ -141,7 +128,7 @@ JavaScript:
         }
         return result;
       }
-    - |
+  - invalid: |
       function f(a, b) {
         let count = 0;
         if (a !== b) {
@@ -149,7 +136,7 @@ JavaScript:
         }
         return count;
       }
-    - |
+  - invalid: |
       function f(a, b) {
         let label;
         if (a !== b) {
@@ -159,12 +146,11 @@ JavaScript:
         }
         return label;
       }
-  valid:
-    - |
+  - valid: |
       function f(a, b) {
         return a !== b;
       }
-    - |
+  - valid: |
       function f(a) {
         let total = 0;
         for (const x of a) {
@@ -173,8 +159,7 @@ JavaScript:
         return total;
       }
 Kotlin:
-  invalid:
-    - |
+  - invalid: |
       fun f(a: Int, b: Int): Boolean {
           var result = false
           if (a != b) {
@@ -182,14 +167,12 @@ Kotlin:
           }
           return result
       }
-  valid:
-    - |
+  - valid: |
       fun f(a: Int, b: Int): Boolean {
           return a != b
       }
 Lua:
-  invalid:
-    - |
+  - invalid: |
       function f(a, b)
         local result = false
         if a ~= b then
@@ -197,14 +180,12 @@ Lua:
         end
         return result
       end
-  valid:
-    - |
+  - valid: |
       function f(a, b)
         return a ~= b
       end
 Php:
-  invalid:
-    - |
+  - invalid: |
       <?php
       function f($a, $b) {
         $result = false;
@@ -213,46 +194,42 @@ Php:
         }
         return $result;
       }
-  valid:
-    - |
+  - valid: |
       <?php
       function f($a, $b) {
         return $a != $b;
       }
 Python:
-  invalid:
-    - |
+  - invalid: |
       def f(a, b):
           result = False
           if a != b:
               result = True
           return result
-    - |
+  - invalid: |
       def f(a, b):
           result = True
           if a != b:
               result = False
           return result
-    - |
+  - invalid: |
       def f(a, b):
           count = 0
           if a != b:
               count = 1
           return count
-    - |
+  - invalid: |
       def f(a, b):
           if a != b:
               label = "differs"
           else:
               label = "matches"
           return label
-  valid:
-    - |
+  - valid: |
       def f(a, b):
           return a != b
 Ruby:
-  invalid:
-    - |
+  - invalid: |
       def f(a, b)
         result = false
         if a != b
@@ -260,14 +237,12 @@ Ruby:
         end
         return result
       end
-  valid:
-    - |
+  - valid: |
       def f(a, b)
         return a != b
       end
 Rust:
-  invalid:
-    - |
+  - invalid: |
       fn f(a: i32, b: i32) -> bool {
           let mut result = false;
           if a != b {
@@ -275,14 +250,12 @@ Rust:
           }
           return result;
       }
-  valid:
-    - |
+  - valid: |
       fn f(a: i32, b: i32) -> bool {
           return a != b;
       }
 Solidity:
-  invalid:
-    - |
+  - invalid: |
       contract A {
         function f(uint a, uint b) public returns (bool) {
           bool result = false;
@@ -292,16 +265,14 @@ Solidity:
           return result;
         }
       }
-  valid:
-    - |
+  - valid: |
       contract A {
         function f(uint a, uint b) public returns (bool) {
           return a != b;
         }
       }
 Swift:
-  invalid:
-    - |
+  - invalid: |
       func f(a: Int, b: Int) -> Bool {
         var result = false
         if a != b {
@@ -309,14 +280,12 @@ Swift:
         }
         return result
       }
-  valid:
-    - |
+  - valid: |
       func f(a: Int, b: Int) -> Bool {
         return a != b
       }
 Tsx:
-  invalid:
-    - |
+  - invalid: |
       function f(a, b) {
         let result = false;
         if (a !== b) {
@@ -324,14 +293,12 @@ Tsx:
         }
         return result;
       }
-  valid:
-    - |
+  - valid: |
       function f(a, b) {
         return a !== b;
       }
 TypeScript:
-  invalid:
-    - |
+  - invalid: |
       function f(a: number, b: number) {
         let result = false;
         if (a !== b) {
@@ -339,8 +306,7 @@ TypeScript:
         }
         return result;
       }
-  valid:
-    - |
+  - valid: |
       function f(a: number, b: number) {
         return a !== b;
       }

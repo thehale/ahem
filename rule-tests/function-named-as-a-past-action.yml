@@ -2,107 +2,98 @@
 # SPDX-License-Identifier: MPL-2.0
 
 Bash:
-  invalid:
-    - "decided() { [[ $1 == yes ]] && echo approve; }"
-    - "function walked { find \"$@\" -type f; }"
-    - "loaded() { [[ -f $cache ]]; }"
-  valid:
-    - "decide() { [[ $1 == yes ]] && echo approve; }"
-    - "is_loaded() { [[ -f $cache ]]; }"
-    - "seed() { cp fixtures/*.sql \"$1\"; }"
-    - "recorded_at() { stat -c %Y \"$1\"; }"
-    - "loaded=1"
+  - invalid: "decided() { [[ $1 == yes ]] && echo approve; }"
+    valid: "decide() { [[ $1 == yes ]] && echo approve; }"
+  - invalid: "function walked { find \"$@\" -type f; }"
+  - invalid: "loaded() { [[ -f $cache ]]; }"
+    valid: "is_loaded() { [[ -f $cache ]]; }"
+  - valid: "seed() { cp fixtures/*.sql \"$1\"; }"
+  - valid: "recorded_at() { stat -c %Y \"$1\"; }"
+  - valid: "loaded=1"
 JavaScript:
-  invalid:
-    - "function decided(payload, checker) {}"
-    - "const examined = root => [];"
-    - "class A { static touched(patch) {} }"
-    - "class A { changed(event) {} }"
-    - "class A { get loaded() { return this.state === \"ready\"; } }"
-    - "class A { static get configured() { return Boolean(window.config); } }"
-  valid:
-    - "function decide(payload, checker) {}"
-    - "function verdictFor(x) {}"
-    - "function embed(x) {}"
-    - "function seed(database) {}"
-    - "function publishedAt() {}"
-    - "function formattedDueDate(todo) {}"
-    - "const published = items.filter(isPublic);"
-    - "class A { onChange(event) {} }"
-    - "class A { get disabled() { return true; } }"
-    - "class A { get enabled() { return this.editor.supportsRichText; } }"
-    - "class A { get isLoaded() { return this.state === \"ready\"; } }"
-    - "class A { get selection() { return this.items.filter(isPicked); } }"
-    - "class A { set loaded(value) { this.state = value; } }"
-    - "consumer.subscriptions.create(\"Chat\", { received(data) {} });"
+  - invalid: "function decided(payload, checker) {}"
+    valid: "function decide(payload, checker) {}"
+  - invalid: "const examined = root => [];"
+  - invalid: "class A { static touched(patch) {} }"
+  - invalid: "class A { changed(event) {} }"
+    valid: "class A { onChange(event) {} }"
+  - invalid: "class A { get loaded() { return this.state === \"ready\"; } }"
+    valid: "class A { get isLoaded() { return this.state === \"ready\"; } }"
+  - invalid: |
+      class A {
+        static get configured() { return Boolean(window.config); }
+      }
+  - valid: "function verdictFor(x) {}"
+  - valid: "function embed(x) {}"
+  - valid: "function seed(database) {}"
+  - valid: "function publishedAt() {}"
+  - valid: "function formattedDueDate(todo) {}"
+  - valid: "const published = items.filter(isPublic);"
+  - valid: "class A { get disabled() { return true; } }"
+  - valid: "class A { get enabled() { return this.editor.supportsRichText; } }"
+  - valid: "class A { get selection() { return this.items.filter(isPicked); } }"
+  - valid: "class A { set loaded(value) { this.state = value; } }"
+  - valid: "consumer.subscriptions.create(\"Chat\", { received(data) {} });"
 Python:
-  invalid:
-    - |
+  - invalid: |
       def decided(payload, checker):
           pass
-    - |
-      def created(self):
-          pass
-  valid:
-    - |
+    valid: |
       def decide(payload, checker):
           pass
-    - |
+  - invalid: |
+      def created(self):
+          pass
+  - valid: |
       def scoped_to(self, bucket):
           pass
-    - |
+  - valid: |
       def sorted_recordings(self, bucket):
           pass
 Ruby:
-  invalid:
-    - "def decided(payload, checker); end"
-    - "def walked root; end"
-    - "def self.touched(patch); end"
-    - "def archived; end"
-  valid:
-    - "def decide(payload, checker); end"
-    - "def recording_for(bucket); end"
-    - "def created_at; end"
-    - "def archived?; end"
-    - "def self.included(base); end"
-    - "def seed(database); end"
-    - "def embed(x); end"
-    - "def recorded_as(kind); end"
-    - "def formatted_due_date(todo); end"
-    - "def unsupported(type); end"
-    - "scope :archived, -> { where(archived: true) }"
-    - |
+  - invalid: "def decided(payload, checker); end"
+    valid: "def decide(payload, checker); end"
+  - invalid: "def walked root; end"
+  - invalid: "def self.touched(patch); end"
+  - invalid: "def archived; end"
+  - valid: "def recording_for(bucket); end"
+  - valid: "def created_at; end"
+  - valid: "def archived?; end"
+  - valid: "def self.included(base); end"
+  - valid: "def seed(database); end"
+  - valid: "def embed(x); end"
+  - valid: "def recorded_as(kind); end"
+  - valid: "def formatted_due_date(todo); end"
+  - valid: "def unsupported(type); end"
+  - valid: "scope :archived, -> { where(archived: true) }"
+  - valid: |
       class StatusController < ApplicationController
         def archived
         end
       end
-    - |
+  - valid: |
       class CardsNotifier < ApplicationNotifier
         def created(event)
         end
       end
 Rust:
-  invalid:
-    - "fn decided(payload: &str, checker: u8) {}"
-    - "impl A { fn touched(&self, patch: &str) {} }"
-    - "impl A { fn wanted(&self) -> String {} }"
-  valid:
-    - "fn decide(payload: &str, checker: u8) {}"
-    - "fn verdict_for(x: u8) {}"
-    - "fn seed(database: &Path) {}"
-    - "fn touched_files(patch: &str) {}"
-    - "fn f() { let parsed = g(); }"
+  - invalid: "fn decided(payload: &str, checker: u8) {}"
+    valid: "fn decide(payload: &str, checker: u8) {}"
+  - invalid: "impl A { fn touched(&self, patch: &str) {} }"
+  - invalid: "impl A { fn wanted(&self) -> String {} }"
+  - valid: "fn verdict_for(x: u8) {}"
+  - valid: "fn seed(database: &Path) {}"
+  - valid: "fn touched_files(patch: &str) {}"
+  - valid: "fn f() { let parsed = g(); }"
 TypeScript:
-  invalid:
-    - "function decided(payload: string, checker: Checker) {}"
-    - "const examined = (root: string) => [];"
-    - "class A { static touched(patch: string) {} }"
-    - "class A { changed(event: Event) {} }"
-    - "class A { get loaded(): boolean { return this.ok; } }"
-  valid:
-    - "function decide(payload: string, checker: Checker) {}"
-    - "function verdictFor(x: string) {}"
-    - "class A { publishedAt(zone: string) {} }"
-    - "function walkedTestFiles(root: string) {}"
-    - "class A { onChange(event: Event) {} }"
-    - "class A { get checked(): boolean { return this.on; } }"
+  - invalid: "function decided(payload: string, checker: Checker) {}"
+    valid: "function decide(payload: string, checker: Checker) {}"
+  - invalid: "const examined = (root: string) => [];"
+  - invalid: "class A { static touched(patch: string) {} }"
+  - invalid: "class A { changed(event: Event) {} }"
+    valid: "class A { onChange(event: Event) {} }"
+  - invalid: "class A { get loaded(): boolean { return this.ok; } }"
+  - valid: "function verdictFor(x: string) {}"
+  - valid: "class A { publishedAt(zone: string) {} }"
+  - valid: "function walkedTestFiles(root: string) {}"
+  - valid: "class A { get checked(): boolean { return this.on; } }"

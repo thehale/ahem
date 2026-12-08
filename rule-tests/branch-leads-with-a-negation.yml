@@ -2,33 +2,30 @@
 # SPDX-License-Identifier: MPL-2.0
 
 Bash:
-  invalid:
-    - |
+  - invalid: |
       if ! ready; then
         wait
       else
         go
       fi
-    - |
+  - invalid: |
       if [[ $state != done ]]; then
         wait
       else
         go
       fi
-  valid:
-    - |
+  - valid: |
       if ready; then
         go
       else
         wait
       fi
-    - |
+  - valid: |
       if ! ready; then
         wait
       fi
 C:
-  invalid:
-    - |
+  - invalid: |
       void f() {
         if (!ready) {
           wait();
@@ -36,7 +33,7 @@ C:
           go();
         }
       }
-    - |
+  - invalid: |
       void f() {
         if (state != done) {
           wait();
@@ -44,8 +41,7 @@ C:
           go();
         }
       }
-  valid:
-    - |
+  - valid: |
       void f() {
         if (ready) {
           go();
@@ -53,15 +49,14 @@ C:
           wait();
         }
       }
-    - |
+  - valid: |
       void f() {
         if (!ready) {
           wait();
         }
       }
 Cpp:
-  invalid:
-    - |
+  - invalid: |
       void f() {
         if (!ready) {
           wait();
@@ -69,8 +64,7 @@ Cpp:
           go();
         }
       }
-  valid:
-    - |
+  - valid: |
       void f() {
         if (ready) {
           go();
@@ -78,15 +72,14 @@ Cpp:
           wait();
         }
       }
-    - |
+  - valid: |
       void f() {
         if (!ready) {
           wait();
         }
       }
 CSharp:
-  invalid:
-    - |
+  - invalid: |
       class A {
         void F() {
           if (!ready) {
@@ -96,7 +89,7 @@ CSharp:
           }
         }
       }
-    - |
+  - invalid: |
       class A {
         void F() {
           if (state != done) {
@@ -106,8 +99,7 @@ CSharp:
           }
         }
       }
-  valid:
-    - |
+  - valid: |
       class A {
         void F() {
           if (ready) {
@@ -117,7 +109,7 @@ CSharp:
           }
         }
       }
-    - |
+  - valid: |
       class A {
         void F() {
           if (!ready) {
@@ -126,8 +118,7 @@ CSharp:
         }
       }
 Dart:
-  invalid:
-    - |
+  - invalid: |
       void f() {
         if (!ready) {
           wait();
@@ -135,7 +126,7 @@ Dart:
           go();
         }
       }
-    - |
+  - invalid: |
       void f() {
         if (state != done) {
           wait();
@@ -143,8 +134,7 @@ Dart:
           go();
         }
       }
-  valid:
-    - |
+  - valid: |
       void f() {
         if (ready) {
           go();
@@ -152,59 +142,54 @@ Dart:
           wait();
         }
       }
-    - |
+  - valid: |
       void f() {
         if (!ready) {
           wait();
         }
       }
 Elixir:
-  invalid:
-    - |
+  - invalid: |
       if !ready do
         wait()
       else
         go()
       end
-    - |
+  - invalid: |
       if state != :done do
         wait()
       else
         go()
       end
-  valid:
-    - |
+  - valid: |
       if ready do
         go()
       else
         wait()
       end
-    - |
+  - valid: |
       if !ready do
         wait()
       end
 Go:
-  invalid:
-    - |
+  - invalid: |
       if !ready {
       	wait()
       } else {
       	start()
       }
-  valid:
-    - |
+  - valid: |
       if ready {
       	start()
       } else {
       	wait()
       }
-    - |
+  - valid: |
       if !ready {
       	wait()
       }
 Java:
-  invalid:
-    - |
+  - invalid: |
       class A {
         void f() {
           if (!ready) {
@@ -214,8 +199,7 @@ Java:
           }
         }
       }
-  valid:
-    - |
+  - valid: |
       class A {
         void f() {
           if (ready) {
@@ -225,7 +209,7 @@ Java:
           }
         }
       }
-    - |
+  - valid: |
       class A {
         void f() {
           if (!ready) {
@@ -234,196 +218,177 @@ Java:
         }
       }
 JavaScript:
-  invalid:
-    - |
+  - invalid: |
       if (!ready) {
         wait();
       } else {
         go();
       }
-    - |
+  - invalid: |
       if (state !== "done") {
         wait();
       } else {
         go();
       }
-  valid:
-    - |
+  - valid: |
       if (ready) {
         go();
       } else {
         wait();
       }
-    - |
+  - valid: |
       if (!ready) {
         wait();
       }
 Kotlin:
-  invalid:
-    - |
+  - invalid: |
       if (!ready) {
           wait()
       } else {
           go()
       }
-  valid:
-    - |
+  - valid: |
       if (ready) {
           go()
       } else {
           wait()
       }
-    - |
+  - valid: |
       if (!ready) {
           wait()
       }
 Lua:
-  invalid:
-    - |
+  - invalid: |
       if not ready then
         wait()
       else
         go()
       end
-    - |
+  - invalid: |
       if state ~= done then
         wait()
       else
         go()
       end
-  valid:
-    - |
+  - valid: |
       if ready then
         go()
       else
         wait()
       end
-    - |
+  - valid: |
       if not ready then
         wait()
       end
 Nix:
-  invalid:
-    - "if !ready then wait else go"
-    - "if state != done then wait else go"
-  valid:
-    - "if ready then go else wait"
+  - invalid: "if !ready then wait else go"
+  - invalid: "if state != done then wait else go"
+  - valid: "if ready then go else wait"
 Php:
-  invalid:
-    - |
+  - invalid: |
       <?php
       if (!$ready) {
         wait();
       } else {
         go();
       }
-    - |
+  - invalid: |
       <?php
       if ($state != $done) {
         wait();
       } else {
         go();
       }
-  valid:
-    - |
+  - valid: |
       <?php
       if ($ready) {
         go();
       } else {
         wait();
       }
-    - |
+  - valid: |
       <?php
       if (!$ready) {
         wait();
       }
 Python:
-  invalid:
-    - |
+  - invalid: |
       if not ready:
           wait()
       else:
           go()
-    - |
+  - invalid: |
       if state != done:
           wait()
       else:
           go()
-  valid:
-    - |
+  - valid: |
       if ready:
           go()
       else:
           wait()
-    - |
+  - valid: |
       if not ready:
           wait()
 Ruby:
-  invalid:
-    - |
+  - invalid: |
       if !ready
         wait
       else
         go
       end
-  valid:
-    - |
+  - valid: |
       if ready
         go
       else
         wait
       end
-    - |
+  - valid: |
       if !ready
         wait
       end
 Rust:
-  invalid:
-    - |
+  - invalid: |
       if !ready {
           wait();
       } else {
           go();
       }
-  valid:
-    - |
+  - valid: |
       if ready {
           go();
       } else {
           wait();
       }
-    - |
+  - valid: |
       if !ready {
           wait();
       }
 Scala:
-  invalid:
-    - |
+  - invalid: |
       object A {
         def f() = if (!ready) wait() else go()
       }
-    - |
+  - invalid: |
       object A {
         def f() = if (state != done) wait() else go()
       }
-    - |
+  - invalid: |
       object A:
         def f() = if !ready then wait() else go()
-  valid:
-    - |
+  - valid: |
       object A {
         def f() = if (ready) go() else wait()
       }
-    - |
+  - valid: |
       object A {
         def f() = if (!ready) wait()
       }
-    - |
+  - valid: |
       object A:
         def f() = if ready then go() else wait()
 Solidity:
-  invalid:
-    - |
+  - invalid: |
       contract A {
         function f() public {
           if (!ready) {
@@ -433,8 +398,7 @@ Solidity:
           }
         }
       }
-  valid:
-    - |
+  - valid: |
       contract A {
         function f() public {
           if (ready) {
@@ -444,7 +408,7 @@ Solidity:
           }
         }
       }
-    - |
+  - valid: |
       contract A {
         function f() public {
           if (!ready) {
@@ -453,8 +417,7 @@ Solidity:
         }
       }
 Swift:
-  invalid:
-    - |
+  - invalid: |
       func f() {
         if !ready {
           wait()
@@ -462,7 +425,7 @@ Swift:
           go()
         }
       }
-    - |
+  - invalid: |
       func f() {
         if state != done {
           wait()
@@ -470,8 +433,7 @@ Swift:
           go()
         }
       }
-  valid:
-    - |
+  - valid: |
       func f() {
         if ready {
           go()
@@ -479,47 +441,43 @@ Swift:
           wait()
         }
       }
-    - |
+  - valid: |
       func f() {
         if !ready {
           wait()
         }
       }
 Tsx:
-  invalid:
-    - |
+  - invalid: |
       if (!ready) {
         wait();
       } else {
         go();
       }
-  valid:
-    - |
+  - valid: |
       if (ready) {
         go();
       } else {
         wait();
       }
-    - |
+  - valid: |
       if (!ready) {
         wait();
       }
 TypeScript:
-  invalid:
-    - |
+  - invalid: |
       if (!ready) {
         wait();
       } else {
         go();
       }
-  valid:
-    - |
+  - valid: |
       if (ready) {
         go();
       } else {
         wait();
       }
-    - |
+  - valid: |
       if (!ready) {
         wait();
       }

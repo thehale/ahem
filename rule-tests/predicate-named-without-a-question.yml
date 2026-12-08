@@ -2,82 +2,73 @@
 # SPDX-License-Identifier: MPL-2.0
 
 Bash:
-  invalid:
-    - "[[ -n $port ]] && listening \"$port\""
-    - "if loaded; then echo ok; fi"
-    - "if ! running \"$1\"; then exit 1; fi"
-  valid:
-    - "[[ -n $port ]] && is_listening \"$port\""
-    - "if grep -q x f; then echo ok; fi"
-    - "logging \"started\""
-    - "if string_has x; then :; fi"
+  - invalid: "[[ -n $port ]] && listening \"$port\""
+    valid: "[[ -n $port ]] && is_listening \"$port\""
+  - invalid: "if loaded; then echo ok; fi"
+  - invalid: "if ! running \"$1\"; then exit 1; fi"
+  - valid: "if grep -q x f; then echo ok; fi"
+  - valid: "logging \"started\""
+  - valid: "if string_has x; then :; fi"
 JavaScript:
-  invalid:
-    - "function applies(order) { return order.total > 10; }"
-    - "class A { empty() { return this.items.length === 0; } }"
-    - "const ready = (payment) => payment.state === \"settled\";"
-    - "class A { get empty() { return this.items.length === 0; } }"
-  valid:
-    - "function isValidFor(order) { return order.total > 10; }"
-    - "function total(order) { return order.price * 2; }"
-    - "class A { get disabled() { return this.state === \"off\"; } }"
-    - "class A { get loaded() { return this.state === \"ready\"; } }"
-    - "class A { get isEmpty() { return this.items.length === 0; } }"
-    - "const hasItems = (cart) => cart.items.length > 0;"
-    - "const canRetry = (job) => job.attempts < 3;"
-    - "class Set { includes(item) { return this.items.indexOf(item) >= 0; } }"
-    - "function selectionIsEmpty(list) { return list.length === 0; }"
+  - invalid: "function applies(order) { return order.total > 10; }"
+    valid: "function isValidFor(order) { return order.total > 10; }"
+  - invalid: "class A { empty() { return this.items.length === 0; } }"
+  - invalid: "const ready = (payment) => payment.state === \"settled\";"
+  - invalid: "class A { get empty() { return this.items.length === 0; } }"
+    valid: "class A { get isEmpty() { return this.items.length === 0; } }"
+  - valid: "function total(order) { return order.price * 2; }"
+  - valid: "class A { get disabled() { return this.state === \"off\"; } }"
+  - valid: "class A { get loaded() { return this.state === \"ready\"; } }"
+  - valid: "const hasItems = (cart) => cart.items.length > 0;"
+  - valid: "const canRetry = (job) => job.attempts < 3;"
+  - valid: |
+      class Set {
+        includes(item) { return this.items.indexOf(item) >= 0; }
+      }
+  - valid: "function selectionIsEmpty(list) { return list.length === 0; }"
 Python:
-  invalid:
-    - |
+  - invalid: |
       def applies(order) -> bool:
           return order.total > 10
-  valid:
-    - |
+    valid: |
       def is_valid_for(order) -> bool:
           return order.total > 10
-    - |
+  - valid: |
       def total(order) -> int:
           return order.price
-    - |
+  - valid: |
       def __eq__(self, other) -> bool:
           return True
 Ruby:
-  invalid:
-    - |
+  - invalid: |
       def active
         status == "active"
       end
-    - "def ready = !pending?"
-    - "def empty; items.empty?; end"
-  valid:
-    - |
+  - invalid: "def ready = !pending?"
+  - invalid: "def empty; items.empty?; end"
+  - valid: |
       def active?
         status == "active"
       end
-    - |
+  - valid: |
       def recording
         recordings.first
       end
-    - "def ==(other) = id == other.id"
+  - valid: "def ==(other) = id == other.id"
 Rust:
-  invalid:
-    - "fn applies(order: &Order) -> bool { true }"
-    - "impl Cart { fn empty(&self) -> bool { true } }"
-  valid:
-    - "fn is_valid_for(order: &Order) -> bool { true }"
-    - "fn has_email(line: &str) -> bool { true }"
-    - "fn should_retry(job: &Job) -> bool { true }"
-    - "impl Scope { fn contains(&self, line: usize) -> bool { true } }"
-    - "impl PartialEq for A { fn eq(&self, o: &A) -> bool { true } }"
-    - "fn total(order: &Order) -> u32 { 1 }"
+  - invalid: "fn applies(order: &Order) -> bool { true }"
+    valid: "fn is_valid_for(order: &Order) -> bool { true }"
+  - invalid: "impl Cart { fn empty(&self) -> bool { true } }"
+  - valid: "fn has_email(line: &str) -> bool { true }"
+  - valid: "fn should_retry(job: &Job) -> bool { true }"
+  - valid: "impl Scope { fn contains(&self, line: usize) -> bool { true } }"
+  - valid: "impl PartialEq for A { fn eq(&self, o: &A) -> bool { true } }"
+  - valid: "fn total(order: &Order) -> u32 { 1 }"
 TypeScript:
-  invalid:
-    - "function applies(order: Order): boolean { return true; }"
-    - "class Cart { empty(): boolean { return true; } }"
-    - "class Cart { get empty(): boolean { return true; } }"
-  valid:
-    - "function isValidFor(order: Order): boolean { return true; }"
-    - "function total(order: Order): number { return 1; }"
-    - "class A { get disabled(): boolean { return true; } }"
-    - "function loaded(order: Order): boolean { return true; }"
+  - invalid: "function applies(order: Order): boolean { return true; }"
+  - invalid: "class Cart { empty(): boolean { return true; } }"
+  - invalid: "class Cart { get empty(): boolean { return true; } }"
+  - valid: "function isValidFor(order: Order): boolean { return true; }"
+  - valid: "function total(order: Order): number { return 1; }"
+  - valid: "class A { get disabled(): boolean { return true; } }"
+  - valid: "function loaded(order: Order): boolean { return true; }"

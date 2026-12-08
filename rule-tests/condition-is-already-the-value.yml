@@ -2,8 +2,7 @@
 # SPDX-License-Identifier: MPL-2.0
 
 C:
-  invalid:
-    - |
+  - invalid: |
       bool f(int n) {
         if (n > 0) {
           return true;
@@ -11,12 +10,11 @@ C:
           return false;
         }
       }
-  valid:
-    - |
+  - valid: |
       bool f(int n) {
         return n > 0;
       }
-    - |
+  - valid: |
       int f(int n) {
         if (n > 0) {
           return n;
@@ -25,8 +23,7 @@ C:
         }
       }
 Cpp:
-  invalid:
-    - |
+  - invalid: |
       bool f(int n) {
         if (n > 0) {
           return true;
@@ -34,14 +31,12 @@ Cpp:
           return false;
         }
       }
-  valid:
-    - |
+  - valid: |
       bool f(int n) {
         return n > 0;
       }
 CSharp:
-  invalid:
-    - |
+  - invalid: |
       class A {
         bool F(int n) {
           if (n > 0) {
@@ -51,16 +46,14 @@ CSharp:
           }
         }
       }
-  valid:
-    - |
+  - valid: |
       class A {
         bool F(int n) {
           return n > 0;
         }
       }
 Dart:
-  invalid:
-    - |
+  - invalid: |
       bool f(int n) {
         if (n > 0) {
           return true;
@@ -68,30 +61,26 @@ Dart:
           return false;
         }
       }
-  valid:
-    - |
+  - valid: |
       bool f(int n) {
         return n > 0;
       }
 Elixir:
-  invalid:
-    - |
+  - invalid: |
       if n > 0 do
         true
       else
         false
       end
-  valid:
-    - "n > 0"
-    - |
+  - valid: "n > 0"
+  - valid: |
       if n > 0 do
         n
       else
         0
       end
 Go:
-  invalid:
-    - |
+  - invalid: |
       func f(a []int) bool {
       	if len(a) > 0 {
       		return true
@@ -99,14 +88,12 @@ Go:
       		return false
       	}
       }
-  valid:
-    - |
+  - valid: |
       func f(a []int) bool {
       	return len(a) > 0
       }
 Java:
-  invalid:
-    - |
+  - invalid: |
       class A {
         boolean f(int n) {
           if (n > 0) {
@@ -116,16 +103,14 @@ Java:
           }
         }
       }
-  valid:
-    - |
+  - valid: |
       class A {
         boolean f(int n) {
           return n > 0;
         }
       }
 JavaScript:
-  invalid:
-    - |
+  - invalid: |
       function f(a) {
         if (a.length > 0) {
           return true;
@@ -133,12 +118,11 @@ JavaScript:
           return false;
         }
       }
-  valid:
-    - |
+  - valid: |
       function f(a) {
         return a.length > 0;
       }
-    - |
+  - valid: |
       function f(a) {
         if (a.length > 0) {
           return a[0];
@@ -147,36 +131,29 @@ JavaScript:
         }
       }
 Kotlin:
-  invalid:
-    - |
+  - invalid: |
       fun f(a: List<Int>): Boolean {
           if (a.size > 0) { return true } else { return false }
       }
-  valid:
-    - |
+  - valid: |
       fun f(a: List<Int>): Boolean {
           return a.size > 0
       }
 Lua:
-  invalid:
-    - |
+  - invalid: |
       function f(n)
         if n > 0 then return true else return false end
       end
-  valid:
-    - |
+  - valid: |
       function f(n)
         return n > 0
       end
 Nix:
-  invalid:
-    - "if n > 0 then true else false"
-  valid:
-    - "n > 0"
-    - "if n > 0 then n else 0"
+  - invalid: "if n > 0 then true else false"
+  - valid: "n > 0"
+  - valid: "if n > 0 then n else 0"
 Php:
-  invalid:
-    - |
+  - invalid: |
       <?php
       function f($n) {
         if ($n > 0) {
@@ -185,27 +162,23 @@ Php:
           return false;
         }
       }
-  valid:
-    - |
+  - valid: |
       <?php
       function f($n) {
         return $n > 0;
       }
 Python:
-  invalid:
-    - |
+  - invalid: |
       def f(a):
           if len(a) > 0:
               return True
           else:
               return False
-  valid:
-    - |
+  - valid: |
       def f(a):
           return len(a) > 0
 Ruby:
-  invalid:
-    - |
+  - invalid: |
       def f(a)
         if a.size > 0
           true
@@ -213,14 +186,12 @@ Ruby:
           false
         end
       end
-  valid:
-    - |
+  - valid: |
       def f(a)
         a.size > 0
       end
 Rust:
-  invalid:
-    - |
+  - invalid: |
       fn f(a: &[i32]) -> bool {
           if a.len() > 0 {
               true
@@ -228,28 +199,24 @@ Rust:
               false
           }
       }
-  valid:
-    - |
+  - valid: |
       fn f(a: &[i32]) -> bool {
           a.len() > 0
       }
 Scala:
-  invalid:
-    - |
+  - invalid: |
       object A {
         def f(n: Int) = if (n > 0) true else false
       }
-    - |
+  - invalid: |
       object A:
         def f(n: Int) = if n > 0 then true else false
-  valid:
-    - |
+  - valid: |
       object A {
         def f(n: Int) = n > 0
       }
 Solidity:
-  invalid:
-    - |
+  - invalid: |
       contract A {
         function f(uint n) public returns (bool) {
           if (n > 0) {
@@ -259,16 +226,14 @@ Solidity:
           }
         }
       }
-  valid:
-    - |
+  - valid: |
       contract A {
         function f(uint n) public returns (bool) {
           return n > 0;
         }
       }
 Swift:
-  invalid:
-    - |
+  - invalid: |
       func f(n: Int) -> Bool {
         if n > 0 {
           return true
@@ -276,14 +241,12 @@ Swift:
           return false
         }
       }
-  valid:
-    - |
+  - valid: |
       func f(n: Int) -> Bool {
         return n > 0
       }
 Tsx:
-  invalid:
-    - |
+  - invalid: |
       function f(a) {
         if (a.length > 0) {
           return true;
@@ -291,14 +254,12 @@ Tsx:
           return false;
         }
       }
-  valid:
-    - |
+  - valid: |
       function f(a) {
         return a.length > 0;
       }
 TypeScript:
-  invalid:
-    - |
+  - invalid: |
       function f(a: number[]) {
         if (a.length > 0) {
           return true;
@@ -306,8 +267,7 @@ TypeScript:
           return false;
         }
       }
-  valid:
-    - |
+  - valid: |
       function f(a: number[]) {
         return a.length > 0;
       }
