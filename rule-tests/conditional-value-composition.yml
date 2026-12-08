@@ -187,6 +187,14 @@ Php:
       function f($a, $b) {
         return $a != $b;
       }
+  - valid: |
+      <?php
+      function compute($value) {
+        if ($value) {
+          print $value;
+        }
+        return $value;
+      }
 Python:
   - invalid: |
       def f(a, b):

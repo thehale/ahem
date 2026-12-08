@@ -95,15 +95,18 @@ languages:
           kind: variable_list
   Php:
     pattern:
-      context: "<?php\nfunction f() { return $V; }"
+      context: "<?php\nfunction f() { return $µV; }"
       selector: return_statement
     follows:
       kind: if_statement
       has:
         stopBy: end
-        pattern:
-          context: "<?php\nfunction f() { $V = $B; }"
-          selector: expression_statement
+        kind: assignment_expression
+        has:
+          field: left
+          pattern:
+            context: "<?php\n$µV;"
+            selector: variable_name
   Python:
     pattern: return $V
     follows:
