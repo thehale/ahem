@@ -4,9 +4,8 @@
 id: condition-is-already-the-value
 severity: warning
 message: >-
-  This if returns true on one branch and false on the other, so the condition
-  is already the answer. Return the condition itself, negated if the branches
-  run the other way.
+  The condition is already the answer. Return it, negated if the branches run
+  the other way.
 rule:
   any:
     - pattern: "if ($C) { return true; } else { return false; }"

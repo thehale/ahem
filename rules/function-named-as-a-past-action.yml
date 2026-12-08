@@ -4,8 +4,8 @@
 id: function-named-as-a-past-action
 severity: hint
 message: >-
-  Functions should be named for what a call to them does. For example:
-  do_action, thing, is_thing.
+  This function is named for something already done. Name it for what a call to
+  it does, such as do_action, thing or is_thing.
 rule:
   all:
     - any:
@@ -50,9 +50,9 @@ rule:
 languages:
   JavaScript:
     message: &camel >-
-      Functions should be named for what a call to them does. For example:
-      doAction, thing, isThing. Event handlers should be named for their
-      event. For example: onEvent.
+      This function is named for something already done. Name it for what a call
+      to it does, such as doAction, thing or isThing, or name an event handler
+      for its event, such as onEvent.
   Bash:
     all:
       - kind: word
@@ -69,8 +69,8 @@ languages:
           kind: function_definition
   Ruby:
     message: >-
-      Methods should be named for what a call to them does. For example:
-      do_action, thing, thing?.
+      This method is named for something already done. Name it for what a call
+      to it does, such as do_action, thing or thing?.
     all:
       - kind: identifier
       - all: *past

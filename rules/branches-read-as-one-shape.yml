@@ -4,9 +4,8 @@
 id: branches-read-as-one-shape
 severity: hint
 message: >-
-  This if statement returns early, and the code after it is the other outcome.
-  Put that code in an else, so each outcome has a branch of its own. Leave
-  conditional expressions as they are.
+  This early return leaves the other outcome without a branch of its own. Move
+  the code after it into an else, and leave conditional expressions as they are.
 rule:
   kind: if_statement
   not:

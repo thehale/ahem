@@ -4,8 +4,8 @@
 id: name-carries-no-content
 severity: warning
 message: >-
-  A name like data, result or value tells the reader nothing the line does not
-  already say. Name it for what it holds, such as user or total.
+  This name says nothing the line does not. Name it for what it holds, such as
+  user or total.
 rule:
   kind: identifier
   any: &contentless

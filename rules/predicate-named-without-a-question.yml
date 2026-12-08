@@ -4,8 +4,8 @@
 id: predicate-named-without-a-question
 severity: hint
 message: >-
-  Functions used for conditional tests should be named like questions.
-  For example: is_thing, can_action.
+  This function answers yes or no but is not named as a question. Name it like
+  is_thing or can_action.
 rule:
   all:
     - any:
@@ -62,9 +62,8 @@ rule:
 languages:
   JavaScript:
     message: >-
-      Functions used for conditional tests should be named like questions.
-      For example: isThing, canAction. Collection membership
-      should be tested with `includes`.
+      This function answers yes or no but is not named as a question. Name it
+      like isThing or canAction, and test membership with `includes`.
   Bash:
     all:
       - kind: word
@@ -97,9 +96,8 @@ languages:
                         kind: list
   Python:
     message: >-
-      Functions used for conditional tests should be named like questions.
-      For example: is_thing, can_action. Collection membership
-      should be tested with `in`.
+      This function answers yes or no but is not named as a question. Name it
+      like is_thing or can_action, and test membership with `in`.
     all:
       - kind: identifier
       - not: *lone
@@ -114,9 +112,8 @@ languages:
             regex: "^bool$"
   Ruby:
     message: >-
-      Methods used for conditional tests should be named like questions.
-      For example: thing?, actionable?. Collection membership
-      should be tested with `include?`.
+      This method answers yes or no but is not named as a question. Name it like
+      thing? or actionable?, and test membership with `include?`.
     all:
       - kind: identifier
       - not: *lone
@@ -150,9 +147,8 @@ languages:
                     - *question
   Rust:
     message: >-
-      Functions used for conditional tests should be named like questions.
-      For example: is_thing, can_action. Collection membership
-      should be tested with `contains`.
+      This function answers yes or no but is not named as a question. Name it
+      like is_thing or can_action, and test membership with `contains`.
     all:
       - kind: identifier
       - not: *lone
@@ -172,9 +168,8 @@ languages:
                 regex: "."
   TypeScript:
     message: >-
-      Functions used for conditional tests should be named like questions.
-      For example: isThing, canAction. Collection membership
-      should be tested with `includes`.
+      This function answers yes or no but is not named as a question. Name it
+      like isThing or canAction, and test membership with `includes`.
     all:
       - any:
           - kind: identifier

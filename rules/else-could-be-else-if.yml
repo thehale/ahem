@@ -4,8 +4,8 @@
 id: else-could-be-else-if
 severity: hint
 message: >-
-  Chain choices at one level. An else that holds only an if/else reads as one
-  more case, so write it as an else-if.
+  This else holds only an if/else, which nests one more case a level deeper.
+  Write it as an else-if.
 rule:
   kind: if_statement
   has:
@@ -22,7 +22,7 @@ rule:
 languages:
   Bash:
     addendum: >-
-      Here the else-if is elif.
+      Here that is `elif`.
     kind: if_statement
     has:
       any:
@@ -110,7 +110,7 @@ languages:
           field: alternative
   gotmpl:
     addendum: >-
-      In a template, write it as else if, or as else with for a with.
+      Here that is `else if`, or `else with`.
     any:
       - kind: if_action
       - kind: with_action
@@ -177,7 +177,7 @@ languages:
           field: alternative
   Lua:
     addendum: >-
-      Here the else-if is elseif.
+      Here that is `elseif`.
     kind: if_statement
     has:
       any:
@@ -209,7 +209,7 @@ languages:
         kind: else_clause
   Python:
     addendum: >-
-      Here the else-if is elif.
+      Here that is `elif`.
     kind: if_statement
     has:
       field: alternative
@@ -225,7 +225,7 @@ languages:
         kind: else_clause
   Ruby:
     addendum: >-
-      Here the else-if is elsif.
+      Here that is `elsif`.
     kind: if
     has:
       field: alternative

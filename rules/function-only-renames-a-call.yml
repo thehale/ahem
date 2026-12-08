@@ -4,8 +4,7 @@
 id: function-only-renames-a-call
 severity: hint
 message: >-
-  This function passes its parameters straight to another function and does
-  nothing else. Call `$F` directly, so the reader has one fewer name to learn.
+  This function only passes its parameters on to `$F`. Call `$F` directly.
 rule:
   all:
     - any:

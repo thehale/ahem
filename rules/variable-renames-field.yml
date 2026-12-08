@@ -4,8 +4,8 @@
 id: variable-renames-field
 severity: hint
 message: >-
-  This variable copies a field under the same name, and the reader has to
-  trace it back to the field. Read the field directly where it is used.
+  This variable only copies a field under the same name. Read the field where it
+  is used.
 rule:
   all:
     - kind: variable_definition
@@ -37,6 +37,5 @@ rule:
 languages:
   gotmpl:
     addendum: >-
-      Here that is `.$N`, or `$.$N` inside a `range` or `with`, where the dot
-      stands for something else and `$` is still the argument the template was
-      called with.
+      Here that is `.$N`, or `$.$N` inside a `range` or `with` when the field is
+      on the template's argument.

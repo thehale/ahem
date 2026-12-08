@@ -4,9 +4,8 @@
 id: deep-expression-nesting
 severity: hint
 message: >-
-  Keep each expression shallow enough to read in one pass. Work
-  the value out in named stages, then hand only the result to the
-  call that uses it.
+  This expression nests too deep to read in one pass. Work the value out in
+  named stages, then hand only the result to the call that uses it.
 rule:
   kind: call_expression
   not:
@@ -428,8 +427,7 @@ languages:
               nthChild: 1
   gotmpl:
     addendum: >-
-      In a template, dict and slice only bundle arguments and
-      add no level.
+      Here dict and slice add no level.
     all:
       - any:
           - kind: function_call

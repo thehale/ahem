@@ -4,8 +4,8 @@
 id: variable-named-as-a-past-action
 severity: hint
 message: >-
-  Variables should be named for what they hold. For example: thing, things,
-  is_thing.
+  This variable is named for something already done. Name it for what it holds,
+  such as thing, things or is_thing.
 rule:
   all:
     - kind: identifier
@@ -27,8 +27,8 @@ rule:
 languages:
   JavaScript:
     message: &camel >-
-      Variables should be named for what they hold. For example: thing,
-      things, isThing.
+      This variable is named for something already done. Name it for what it
+      holds, such as thing, things or isThing.
   Bash:
     all:
       - kind: variable_name
@@ -59,8 +59,8 @@ languages:
               kind: typed_default_parameter
   Ruby:
     message: >-
-      Variables should be named for what they hold. For example: thing,
-      things, thing?.
+      This variable is named for something already done. Name it for what it
+      holds, such as thing, things or thing?.
     all:
       - kind: identifier
       - all: *past

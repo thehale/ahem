@@ -4,8 +4,8 @@
 id: name-negates-itself
 severity: hint
 message: >-
-  This name starts with a negation, so every test of it reads as a double
-  negative. Name the positive case, and negate it where the opposite is needed.
+  A negated name makes every test of it a double negative. Name the positive
+  case, and negate it where needed.
 rule:
   all:
     - any: &named

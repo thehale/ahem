@@ -4,10 +4,9 @@
 id: argument-only-wraps-the-context
 severity: hint
 message: >-
-  This call wraps one value in a map or struct, and the code it calls has to
-  take the value back out. Pass the value on its own. If other calls pass more
-  values the same way, give each of those uses its own function or template
-  that takes just the value and sets the others itself.
+  The value is needlessly wrapped in a map or struct. Pass it unwrapped instead.
+  Where other calls add more values, give each its own function or template that
+  sets them itself.
 rule:
   all:
     - kind: function_call
@@ -39,11 +38,10 @@ rule:
 languages:
   gotmpl:
     addendum: >-
-      The partial then reads the value as the dot. A partial with optional
-      entries is usually clearer as one partial per use.
+      The template then reads the value as the dot.
   Go:
     addendum: >-
-      The template then reads the value as {{ . }} or ranges over it.
+      The template then reads it as `{{ . }}` or ranges over it.
     all:
       - kind: composite_literal
       - has:

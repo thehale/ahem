@@ -4,8 +4,8 @@
 id: function-holds-more-than-a-story
 severity: hint
 message: >-
-  This function runs too many statements to read as a short list of steps.
-  Move the details into helpers named for the step each one does.
+  This function runs too many statements to read as a short list of steps. Move
+  the details into helpers named for each step.
 rule:
   kind: statement_block
   inside:

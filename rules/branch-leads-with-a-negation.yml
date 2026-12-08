@@ -4,8 +4,7 @@
 id: branch-leads-with-a-negation
 severity: hint
 message: >-
-  This if tests a negated condition and has an else. Flip the condition and
-  swap the branches, so the positive case comes first.
+  This if leads with the negated case. Drop the negation and swap the branches.
 rule:
   all:
     - kind: if_statement

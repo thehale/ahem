@@ -4,9 +4,8 @@
 id: argument-names-nothing
 severity: hint
 message: >-
-  This call passes a bare true or false, and the reader has to open the
-  function to learn what it means. Pass a named value instead, or split the
-  function in two and name each for its case.
+  A bare true or false says nothing at the call. Pass a named value, or split
+  the function in two, one per case.
 rule:
   all:
     - any: &literal
@@ -29,7 +28,7 @@ languages:
           kind: argument_list
   CSharp:
     addendum: >-
-      A named argument also says what it means at the call.
+      Or use a named argument.
     all:
       - kind: boolean_literal
       - inside:
@@ -69,7 +68,7 @@ languages:
           kind: argument_list
   Kotlin:
     addendum: >-
-      A named argument also says what it means at the call.
+      Or use a named argument.
     all:
       - kind: boolean_literal
       - inside:
@@ -91,7 +90,7 @@ languages:
           field: argument
   Php:
     addendum: >-
-      A named argument also says what it means at the call.
+      Or use a named argument.
     all:
       - kind: boolean
       - inside:
@@ -102,7 +101,7 @@ languages:
               kind: name
   Python:
     addendum: >-
-      A keyword argument also says what it means at the call.
+      Or use a keyword argument.
     all:
       - any:
           - pattern: "True"
@@ -111,7 +110,7 @@ languages:
           kind: argument_list
   Ruby:
     addendum: >-
-      A keyword argument also says what it means at the call.
+      Or use a keyword argument.
     all:
       - any: *literal
       - inside:
@@ -141,7 +140,7 @@ languages:
             kind: call_argument
   Swift:
     addendum: >-
-      A named argument also says what it means at the call.
+      Or use a named argument.
     all:
       - kind: boolean_literal
       - inside:
