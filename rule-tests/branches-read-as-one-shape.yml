@@ -113,12 +113,12 @@ JavaScript:
         }
         return a.size;
       }
-  - valid: |
+    valid: |
       function f(a) {
-        if (!a) {
-          return 0;
-        } else {
+        if (a) {
           return a.size;
+        } else {
+          return 0;
         }
       }
 Kotlin:
@@ -177,12 +177,12 @@ Python:
           if not a:
               return 0
           return len(a)
-  - valid: |
+    valid: |
       def f(a):
-          if not a:
-              return 0
-          else:
+          if a:
               return len(a)
+          else:
+              return 0
 Ruby:
   - invalid: |
       def f(a)
@@ -191,12 +191,12 @@ Ruby:
         end
         return a[0]
       end
-  - valid: |
+    valid: |
       def f(a)
         if a.empty?
-          return 0
+          0
         else
-          return a[0]
+          a[0]
         end
       end
 Rust:
@@ -207,12 +207,12 @@ Rust:
           }
           return a[0];
       }
-  - valid: |
+    valid: |
       fn f(a: &[i32]) -> i32 {
           if a.is_empty() {
-              return 0;
+              0
           } else {
-              return a[0];
+              a[0]
           }
       }
 Solidity:
@@ -227,9 +227,9 @@ Solidity:
       }
   - valid: |
       contract A {
-        function f(uint n) public returns (uint) {
-          if (n == 0) {
-            return 0;
+        function f(uint n, uint limit) public pure returns (uint) {
+          if (n > limit) {
+            return limit;
           } else {
             return n;
           }
@@ -259,12 +259,12 @@ Tsx:
         }
         return a.size;
       }
-  - valid: |
+    valid: |
       function f(a) {
-        if (!a) {
-          return 0;
-        } else {
+        if (a) {
           return a.size;
+        } else {
+          return 0;
         }
       }
 TypeScript:
@@ -277,9 +277,9 @@ TypeScript:
       }
   - valid: |
       function f(a: number[]) {
-        if (!a) {
-          return 0;
-        } else {
+        if (a.length > 0) {
           return a[0];
+        } else {
+          return 0;
         }
       }

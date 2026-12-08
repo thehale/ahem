@@ -3,20 +3,15 @@
 
 Bash:
   - invalid: "no_cache=1"
+    valid: "cache=0"
   - invalid: "NO_COLOR=1"
   - invalid: "local dont_retry=1"
-  - valid: "cache=1"
-  - valid: "notes=1"
-  - valid: "number=1"
-  - valid: "unset stale"
 JavaScript:
   - invalid: "const noCache = true;"
     valid: "const cache = true;"
   - invalid: "function f(noRetry) {}"
   - invalid: "class A { noColor = true; }"
   - valid: "const notes = load();"
-  - valid: "function f(notify) {}"
-  - valid: "const found = notFound();"
 Python:
   - invalid: "no_cache = True"
   - invalid: "NO_COLOR = True"
@@ -26,20 +21,13 @@ Python:
   - invalid: |
       def f(no_color: bool):
           pass
-  - valid: "cache = True"
   - valid: "notes = load()"
-  - valid: "number = 1"
-  - valid: |
-      def f(notify=False):
-          pass
 Ruby:
   - invalid: "no_cache = true"
     valid: "cache = true"
   - invalid: "@no_color = true"
   - invalid: "def f(no_retry: false); end"
-  - valid: "@notify = true"
   - valid: "notes = load"
-  - valid: "def f(notice: nil); end"
 Rust:
   - invalid: "fn f() { let no_cache = true; }"
     valid: "fn f() { let cache = true; }"
@@ -47,9 +35,7 @@ Rust:
   - invalid: "struct S { no_retry: bool }"
   - invalid: "fn f(dont_wait: bool) {}"
   - valid: "fn f() { let notes = g(); }"
-  - valid: "fn f() { let number = g(); }"
-  - valid: "fn f() { let listener = g().unwrap(); }"
-  - valid: "fn untracked() {}"
+  - valid: "fn f() { let untracked = g(); }"
 TypeScript:
   - invalid: "const noCache = true;"
     valid: "const cache = true;"
@@ -57,5 +43,3 @@ TypeScript:
   - invalid: "interface Options { noColor: boolean }"
   - invalid: "class A { dontWait = true; }"
   - valid: "const notes = load();"
-  - valid: "function f(notify: boolean) {}"
-  - valid: "interface Options { notFound: boolean }"

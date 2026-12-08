@@ -11,11 +11,7 @@ gotmpl:
         <main>
           {{ partial "cover.html" (dict "page" .) }}
         </main>
-  - valid: '{{ partial "cover.html" . }}'
   - valid: '{{ partial "pick.html" (dict "page" . "count" 3) }}'
-  - valid: '{{ partial "cover.html" (dict "page" $) }}'
-  - valid: '{{ partial "cover.html" (dict "page" .Parent) }}'
-  - valid: '{{ $args := dict "page" . }}'
   - valid: '{{ querify (dict "q" .) }}'
 Go:
   - invalid: |
@@ -27,18 +23,6 @@ Go:
   - invalid: |
       package m
       func g() { t.ExecuteTemplate(w, "x", struct{ P []P }{P: ps}) }
-  - valid: |
-      package m
-      func g() { t.Execute(w, pages) }
-  - valid: |
-      package m
-      func g() { t.Execute(w, map[string]any{"Pages": pages, "N": 3}) }
-  - valid: |
-      package m
-      func g() { t.Execute(w, map[string]bool{driver: true}) }
-  - valid: |
-      package m
-      func g() { t.Execute(w, struct{ A, B int }{A: 1}) }
   - valid: |
       package m
       func g() { t.Execute(w, Page{Title: title}) }

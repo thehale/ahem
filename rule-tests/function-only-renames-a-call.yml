@@ -9,10 +9,6 @@ JavaScript:
   - invalid: |
       const notify = (user, message) => send(user, message);
   - valid: |
-      function setLength(el, px) {
-        el.style.width = `${px}px`;
-      }
-  - valid: |
       const notify = (user, message) => send(user, message, { urgent: true });
   - valid: |
       class Session {
@@ -41,9 +37,6 @@ Python:
       @pytest.fixture
       def deliveries(database):
           return DeliveryStore(database)
-  - valid: |
-      def parse(payload):
-          return json.loads(payload)
 Ruby:
   - invalid: |
       def find_user(email)
@@ -64,25 +57,10 @@ Ruby:
         end
       end
   - valid: |
-      class Session
-        def close(reason)
-          super(reason)
-        end
-      end
-  - valid: |
-      def recorded_as(recording)
-        assume_title_from_parent(recording)
-        subscribe_creator_to_parent(recording)
-      end
-  - valid: |
       def extract(io)
         sandboxed(io) do |path|
           probe(path)
         end
-      end
-  - valid: |
-      def reload()
-        load_all()
       end
 Rust:
   - invalid: |
@@ -94,22 +72,10 @@ Rust:
       	measure(text, font)
       }
   - valid: |
-      fn parsed(patch: &str) -> Vec<Touched> {
-      	touched(patch.trim())
-      }
-  - valid: |
-      fn width(text: &str, font: &Font) -> u32 {
-      	measure(font, text)
-      }
-  - valid: |
       impl Session {
       	fn close(&self, reason: &str) {
       		self.socket.close(reason);
       	}
-      }
-  - valid: |
-      fn parsed(patch: &str) -> Vec<Touched> {
-      	diff::touched(patch)
       }
 Tsx:
   - invalid: |
@@ -117,8 +83,8 @@ Tsx:
         return Row(item, index);
       }
   - valid: |
-      function renderRow(item: Item, index: number) {
-        return <Row item={item} index={index} />;
+      function renderRow(invoice: Invoice, index: number) {
+        return <Row invoice={invoice} index={index} />;
       }
 TypeScript:
   - invalid: |

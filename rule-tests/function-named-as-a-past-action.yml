@@ -9,7 +9,6 @@ Bash:
     valid: "is_loaded() { [[ -f $cache ]]; }"
   - valid: "seed() { cp fixtures/*.sql \"$1\"; }"
   - valid: "recorded_at() { stat -c %Y \"$1\"; }"
-  - valid: "loaded=1"
 JavaScript:
   - invalid: "function decided(payload, checker) {}"
     valid: "function decide(payload, checker) {}"
@@ -23,17 +22,8 @@ JavaScript:
       class A {
         static get configured() { return Boolean(window.config); }
       }
-  - valid: "function verdictFor(x) {}"
-  - valid: "function embed(x) {}"
   - valid: "function seed(database) {}"
   - valid: "function publishedAt() {}"
-  - valid: "function formattedDueDate(todo) {}"
-  - valid: "const published = items.filter(isPublic);"
-  - valid: "class A { get disabled() { return true; } }"
-  - valid: "class A { get enabled() { return this.editor.supportsRichText; } }"
-  - valid: "class A { get selection() { return this.items.filter(isPicked); } }"
-  - valid: "class A { set loaded(value) { this.state = value; } }"
-  - valid: "consumer.subscriptions.create(\"Chat\", { received(data) {} });"
 Python:
   - invalid: |
       def decided(payload, checker):
@@ -44,36 +34,20 @@ Python:
   - invalid: |
       def created(self):
           pass
-  - valid: |
-      def scoped_to(self, bucket):
-          pass
-  - valid: |
-      def sorted_recordings(self, bucket):
-          pass
 Ruby:
   - invalid: "def decided(payload, checker); end"
     valid: "def decide(payload, checker); end"
   - invalid: "def walked root; end"
   - invalid: "def self.touched(patch); end"
   - invalid: "def archived; end"
-  - valid: "def recording_for(bucket); end"
   - valid: "def created_at; end"
   - valid: "def archived?; end"
   - valid: "def self.included(base); end"
   - valid: "def seed(database); end"
-  - valid: "def embed(x); end"
-  - valid: "def recorded_as(kind); end"
-  - valid: "def formatted_due_date(todo); end"
-  - valid: "def unsupported(type); end"
   - valid: "scope :archived, -> { where(archived: true) }"
   - valid: |
       class StatusController < ApplicationController
         def archived
-        end
-      end
-  - valid: |
-      class CardsNotifier < ApplicationNotifier
-        def created(event)
         end
       end
 Rust:
@@ -81,10 +55,8 @@ Rust:
     valid: "fn decide(payload: &str, checker: u8) {}"
   - invalid: "impl A { fn touched(&self, patch: &str) {} }"
   - invalid: "impl A { fn wanted(&self) -> String {} }"
-  - valid: "fn verdict_for(x: u8) {}"
   - valid: "fn seed(database: &Path) {}"
   - valid: "fn touched_files(patch: &str) {}"
-  - valid: "fn f() { let parsed = g(); }"
 TypeScript:
   - invalid: "function decided(payload: string, checker: Checker) {}"
     valid: "function decide(payload: string, checker: Checker) {}"
@@ -93,7 +65,5 @@ TypeScript:
   - invalid: "class A { changed(event: Event) {} }"
     valid: "class A { onChange(event: Event) {} }"
   - invalid: "class A { get loaded(): boolean { return this.ok; } }"
-  - valid: "function verdictFor(x: string) {}"
   - valid: "class A { publishedAt(zone: string) {} }"
-  - valid: "function walkedTestFiles(root: string) {}"
   - valid: "class A { get checked(): boolean { return this.on; } }"

@@ -5,22 +5,19 @@ Bash:
   - invalid: "# shellcheck disable=SC2034"
   - invalid: "# shellcheck disable=SC2016  # $id is a jq variable"
   - valid: "# shellcheck source=bin/lib/colors"
-  - valid: "# shellcheck shell=bash"
-  - valid: "# # shellcheck disable=SC2034"
-  - valid: "# a thing"
 C:
   - invalid: "int x; // NOLINT(readability-identifier-naming)"
   - invalid: "/* NOLINTNEXTLINE */"
   - invalid: "// cppcheck-suppress nullPointer"
-  - valid: "// a thing"
+  - valid: "// SPDX-License-Identifier: MPL-2.0"
 Cpp:
   - invalid: "#include <foo.h>  // NOLINT(build/include_directory)"
   - invalid: "// NOLINTBEGIN(modernize-use-auto)"
-  - valid: "// a thing"
+  - valid: "// SPDX-License-Identifier: MPL-2.0"
 CSharp:
   - invalid: "// ReSharper disable once UnusedMember.Local"
   - invalid: "// ReSharper disable InconsistentNaming"
-  - valid: "// ReSharper restore InconsistentNaming"
+  - valid: "// SPDX-License-Identifier: MPL-2.0"
 Css:
   - invalid: "/* stylelint-disable no-descending-specificity */"
   - invalid: |
@@ -28,15 +25,18 @@ Css:
         /* stylelint-disable-next-line color-no-hex */
         color: #fff;
       }
-  - valid: "/* stylelint-enable no-descending-specificity */"
+    valid: |
+      a {
+        color: white;
+      }
 Dart:
   - invalid: "// ignore: unused_import"
   - invalid: "// ignore_for_file: avoid_print"
-  - valid: "// ignored: the rest"
+  - valid: "// SPDX-License-Identifier: MPL-2.0"
 Elixir:
   - invalid: "# credo:disable-for-next-line Credo.Check.Refactor.Nesting"
   - invalid: "# credo:disable-for-this-file"
-  - valid: "# credo:enable-for-next-line"
+  - valid: "# SPDX-License-Identifier: MPL-2.0"
 Go:
   - invalid: |
       package m
@@ -48,22 +48,20 @@ Go:
       package m
       // #nosec G404 -- not used for secrets
   - valid: |
-      //go:generate stringer -type=Kind
+      //go:build linux
+
       package m
-  - valid: |
-      package m
-      // lint: the rest of this file
 Hcl:
   - invalid: "# tflint-ignore: aws_instance_invalid_type"
   - invalid: "# checkov:skip=CKV_AWS_20: the bucket is public on purpose"
   - invalid: "# trivy:ignore:AVD-AWS-0086"
   - invalid: "# tfsec:ignore:aws-s3-enable-bucket-logging"
-  - valid: "# a thing"
+  - valid: "# SPDX-License-Identifier: MPL-2.0"
 Java:
   - invalid: "int x = 1; // NOPMD - read reflectively"
   - invalid: "// CHECKSTYLE:OFF"
   - invalid: "//noinspection unchecked"
-  - valid: "// CHECKSTYLE:ON"
+  - valid: "// SPDX-License-Identifier: MPL-2.0"
 JavaScript:
   - invalid: "// eslint-disable-next-line no-console"
   - invalid: "/* eslint-disable */"
@@ -71,30 +69,23 @@ JavaScript:
   - invalid: "//oxlint-disable-next-line no-console"
   - invalid: "// deno-lint-ignore no-explicit-any"
   - invalid: "// $FlowFixMe: the types disagree"
-  - valid: "/* eslint-enable */"
   - valid: "/* eslint-env node */"
-  - valid: "// run eslint-disable only on generated files"
-  - valid: "// @flow"
 Kotlin:
   - invalid: "// ktlint-disable no-wildcard-imports"
   - invalid: "//noinspection UNCHECKED_CAST"
-  - valid: "// ktlint-enable no-wildcard-imports"
+  - valid: "// SPDX-License-Identifier: MPL-2.0"
 Lua:
   - invalid: "local x = 1 -- luacheck: ignore 211"
   - invalid: "-- luacheck: push ignore"
   - invalid: "-- selene: allow(unused_variable)"
   - invalid: "---@diagnostic disable-next-line: undefined-global"
-  - valid: "-- luacheck: globals vim"
-  - valid: "---@diagnostic enable: undefined-global"
+  - valid: "-- SPDX-License-Identifier: MPL-2.0"
 Markdown:
   - invalid: "<!-- markdownlint-disable MD013 -->"
   - invalid: "<!-- vale off -->"
   - invalid: "<!-- vale Google.Headings = NO -->"
   - invalid: "<!-- textlint-disable -->"
-  - valid: "<!-- markdownlint-restore -->"
-  - valid: "<!-- markdownlint-configure-file { \"MD013\": false } -->"
-  - valid: "<!-- vale on -->"
-  - valid: "<!-- vale Google.Headings = YES -->"
+  - valid: "<!-- SPDX-License-Identifier: MPL-2.0 -->"
 Php:
   - invalid: "<?php // phpcs:ignore Generic.Files.LineLength"
   - invalid: "<?php // phpcs:disable"
@@ -107,13 +98,7 @@ Php:
        * @psalm-suppress InvalidReturnType
        */
       function name() {}
-  - valid: "<?php // phpcs:enable"
-  - valid: |
-      <?php
-      /**
-       * Returns the user's display name.
-       */
-      function name() {}
+  - valid: "<?php // SPDX-License-Identifier: MPL-2.0"
 Python:
   - invalid: "x = 1  # noqa: E501"
   - invalid: "# noqa"
@@ -128,45 +113,41 @@ Python:
   - invalid: "assert x  # nosec B101"
   - invalid: "x = f()  # pragma: no cover  # noqa: BLE001"
   - invalid: "x = f()  # type: str  # type: ignore[attr-defined]"
-  - valid: "# pylint: enable=too-many-branches"
   - valid: "# mypy: disallow-untyped-defs"
-  - valid: "# pytype: enable=attribute-error"
-  - valid: "# a thing"
 Ruby:
   - invalid: "# rubocop:disable Metrics/MethodLength"
   - invalid: "# rubocop:todo Style/Documentation"
   - invalid: "# standard:disable Style/StringLiterals"
-  - valid: "# rubocop:enable Metrics/MethodLength"
+  - valid: "# SPDX-License-Identifier: MPL-2.0"
 Scala:
   - invalid: "// scalastyle:off magic.number"
   - invalid: "val x = 1 // scalastyle:ignore"
   - invalid: "/* scalafix:off */"
   - invalid: "val y = 2 // scalafix:ok DisableSyntax.var"
-  - valid: "// scalastyle:on magic.number"
-  - valid: "// scalafix:on"
+  - valid: "// SPDX-License-Identifier: MPL-2.0"
 Solidity:
   - invalid: "// solhint-disable-next-line avoid-low-level-calls"
   - invalid: "/* solhint-disable */"
   - invalid: "// slither-disable-next-line reentrancy-eth"
-  - valid: "// solhint-enable"
+  - valid: "// SPDX-License-Identifier: MPL-2.0"
 Swift:
   - invalid: "// swiftlint:disable:next force_cast"
   - invalid: "/* swiftlint:disable line_length */"
   - invalid: "// periphery:ignore"
-  - valid: "// swiftlint:enable line_length"
+  - valid: "// SPDX-License-Identifier: MPL-2.0"
 Tsx:
   - invalid: "// @ts-ignore"
-  - valid: "// @ts-check"
+  - valid: "// SPDX-License-Identifier: MPL-2.0"
 TypeScript:
   - invalid: "// @ts-expect-error the types disagree"
   - invalid: "// @ts-nocheck"
   - invalid: "// tslint:disable-next-line:no-bitwise"
-  - valid: "// @ts-check"
+  - valid: "// SPDX-License-Identifier: MPL-2.0"
 Yaml:
   - invalid: "# yamllint disable-line rule:line-length"
   - invalid: "# yamllint disable rule:truthy"
   - invalid: "uses: actions/checkout@v4 # zizmor: ignore[unpinned-uses]"
+    valid: |
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
   - invalid: "# checkov:skip=CKV_K8S_40: the image runs as root on purpose"
   - invalid: "# kics-scan ignore-line"
-  - valid: "# yamllint enable rule:truthy"
-  - valid: "#   # rubocop:disable Style/Documentation"

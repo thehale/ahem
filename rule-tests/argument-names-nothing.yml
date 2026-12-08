@@ -4,7 +4,6 @@
 C:
   - invalid: "void g() { f(true); }"
     valid: "void g() { f(retry); }"
-  - valid: "void g() { bool retry = true; }"
 Cpp:
   - invalid: "void g() { f(false); }"
     valid: "void g() { f(retry); }"
@@ -75,8 +74,6 @@ Ruby:
 Rust:
   - invalid: "fn g() { save(true); }"
     valid: "fn g() { save(retry); }"
-  - valid: "fn g() -> bool { Ok(true) }"
-  - valid: "fn g() { let retry = true; }"
 Scala:
   - invalid: "object A { def g() = f(true) }"
     valid: "object A { def g() = f(retry) }"

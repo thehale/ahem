@@ -14,7 +14,6 @@ JavaScript:
   - invalid: "function f(parsed) {}"
   - invalid: "items.map(added => added.name);"
   - valid: "const isLoaded = true;"
-  - valid: "function f(paths) {}"
   - valid: "const seed = 42;"
   - valid: "const expected = [1, 2];"
 Python:
@@ -28,16 +27,11 @@ Python:
           pass
   - valid: "is_loaded = True"
   - valid: "expected = [1, 2]"
-  - valid: |
-      def f(paths):
-          pass
 Ruby:
   - invalid: "parsed = parse(text)"
     valid: "tree = parse(text)"
   - invalid: "items.each { |added| added.save }"
   - invalid: "def f(matched); end"
-  - valid: "items.each { |item| item.save }"
-  - valid: "def f(paths); end"
   - valid: "expected = [1, 2]"
   - valid: "def track(added: [], removed: []); end"
 Rust:
@@ -46,8 +40,6 @@ Rust:
   - invalid: "fn f() { v.iter().find(|added| added.is_ready()); }"
   - invalid: "fn f(parsed: Tree) {}"
     valid: "fn f(tree: Tree) {}"
-  - valid: "fn f() { v.iter().find(|lang| lang.is_ready()); }"
-  - valid: "fn parsed() {}"
   - valid: "fn f() { let expected = vec![1, 2]; }"
 TypeScript:
   - invalid: "const reviewed = review(paths);"

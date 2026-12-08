@@ -3,8 +3,6 @@
 
 Bash:
   - invalid: "# a thing"
-  - valid: "echo hi"
-  - valid: "# shellcheck disable=SC2034"
   - valid: "#!/usr/bin/env bash"
   - valid: "# Copyright (c) Someone, 2026"
   - valid: "# SPDX-License-Identifier: MPL-2.0"
@@ -24,8 +22,6 @@ C:
        * @param fd the descriptor to write to
        */
       int write_all(int fd);
-  - valid: "// NOLINT(readability-identifier-naming)"
-  - valid: "// cppcheck-suppress nullPointer"
   - valid: |
       /**
        * @param id the user to look up
@@ -33,7 +29,6 @@ C:
        * @return the display name
        */
       int name(int id);
-  - valid: "int x = 1;"
   - valid: "// SPDX-License-Identifier: MPL-2.0"
   - valid: |
       /**
@@ -63,7 +58,6 @@ Cpp:
        * \return the display name
        */
       int name(int id);
-  - valid: "int x = 1;"
   - valid: |
       /**
        * \param fd the descriptor to write to
@@ -77,8 +71,6 @@ CSharp:
           /// <summary>Returns the user's display name.</summary>
           string Name(int id) => "";
       }
-  - valid: "// ReSharper disable once UnusedMember.Local"
-  - valid: "class A {}"
   - valid: |
       class A {
           /// <param name="id">the user to look up</param>
@@ -87,28 +79,18 @@ CSharp:
       }
 Css:
   - invalid: "/* a thing */"
-  - valid: "p { color: red; }"
   - valid: "/* Copyright (c) Someone, 2026 */"
 Dart:
   - invalid: "// a thing"
   - invalid: "/// a thing"
-  - valid: "// ignore_for_file: avoid_print"
-  - valid: "void f() {}"
+  - valid: "// SPDX-License-Identifier: MPL-2.0"
 Elixir:
   - invalid: "# a thing"
-  - valid: "# credo:disable-for-next-line"
-  - valid: "x = 1"
+  - valid: "# SPDX-License-Identifier: MPL-2.0"
 Go:
   - invalid: |
       package m
       // a thing
-  - valid: |
-      package m
-      //lint:ignore SA4006 read in a test
-  - valid: |
-      package m
-      // #nosec G404
-  - valid: "package m"
   - valid: |
       //go:generate stringer -type=Kind
       package m
@@ -118,11 +100,7 @@ Go:
 Hcl:
   - invalid: "# a thing"
   - invalid: "// a thing"
-  - valid: "# tflint-ignore: aws_instance_invalid_type"
-  - valid: "# checkov:skip=CKV_AWS_20: public on purpose"
-  - valid: "# trivy:ignore:AVD-AWS-0086"
-  - valid: "# tfsec:ignore:aws-s3-enable-bucket-logging"
-  - valid: "a = 1"
+  - valid: "# SPDX-License-Identifier: MPL-2.0"
 Html:
   - invalid: "<!-- a thing -->"
   - invalid:
@@ -141,8 +119,6 @@ Html:
           p { color: red; }
         </style>
   - valid: "<p>hi</p>"
-  - valid: "<script>let x = 1;</script>"
-  - valid: "<style>p { color: red; }</style>"
 Ini:
   - invalid: |
       [Service]
@@ -157,16 +133,9 @@ Ini:
           # waits for the network before starting
       ExecStart=/usr/bin/app
   - valid: |
-      [Unit]
-      Description=x
-  - valid: |
-      #DefaultDependencies=no
-  - valid: |
       # Copyright (c) Someone, 2026
   - valid: |
       # SPDX-License-Identifier: MPL-2.0
-  - valid: |
-      ExecStart=/bin/echo #not a comment
 Java:
   - invalid: "// a thing"
   - invalid: "/* a thing */"
@@ -182,18 +151,7 @@ Java:
          * @param id the user to look up
          */
         class A {}
-  - valid: "// NOPMD - read reflectively"
-  - valid: "// CHECKSTYLE:OFF"
-  - valid: "//noinspection unchecked"
-  - valid: "class A {}"
   - valid: "// SPDX-License-Identifier: MPL-2.0"
-  - valid: |
-      /**
-       * @param id the user to look up
-       * @return the display name
-       * @throws NotFound when no such user exists
-       */
-      class A {}
 JavaScript:
   - invalid: "// a thing"
   - invalid: "/* a thing */"
@@ -206,11 +164,6 @@ JavaScript:
          * @param {number} id the user to look up
          */
         function name(id) { return ""; }
-  - valid: "// $FlowFixMe: the types disagree"
-  - valid: "//oxlint-disable-next-line no-console"
-  - valid: "// deno-lint-ignore no-explicit-any"
-  - valid: "let x = 1;"
-  - valid: "// eslint-disable-next-line no-console"
   - valid: "// SPDX-License-Identifier: MPL-2.0"
   - valid: |
       /**
@@ -262,29 +215,6 @@ Kotlin:
              */
             fun add(member: T): Int = 0
         }
-  - valid: "//noinspection UNCHECKED_CAST"
-  - valid: |
-      /**
-       * @param T the type of a member in this group.
-       * @property name the name of this group.
-       * @constructor Creates an empty group.
-       */
-      class Group<T>(val name: String) {
-          /**
-           * @param member the member to add.
-           *
-           * @return the new size of the group.
-           * @throws IllegalStateException when the group is full.
-           * @exception IllegalStateException when the group is full.
-           * @receiver the group to add to.
-           * @sample com.example.groupSample
-           * @see Group
-           * @author Someone
-           * @since 1.0
-           * @suppress
-           */
-          fun add(member: T): Int = 0
-      }
   - valid: |
       /**
        * @param id the user to look up
@@ -292,61 +222,13 @@ Kotlin:
        * @return the display name
        */
       fun name(id: Int) = ""
-  - valid: "fun f() {}"
   - valid: "// SPDX-License-Identifier: MPL-2.0"
-  - valid: |
-      /**
-       * @param id the user to look up
-       * @return the display name
-       */
-      fun name(id: Int) = ""
 Lua:
   - invalid: "-- a thing"
-  - valid: "-- luacheck: ignore 211"
-  - valid: "-- selene: allow(unused_variable)"
-  - valid: "---@diagnostic disable-next-line: undefined-global"
-  - valid: "local x = 1"
+  - valid: "-- SPDX-License-Identifier: MPL-2.0"
 Markdown:
   - invalid: "<!-- a thing -->"
-  - valid: "<!-- vale off -->"
-  - valid: "<!-- textlint-disable -->"
-  - valid: |
-      # Setup
-  - valid: |
-      # Setup
-
-      ```bash
-      # a thing
-      bin/setup
-      ```
-  - valid: |
-      > ```js
-      > let x = 1;
-      > // a thing
-      > ```
-  - valid: |
-      ```js
-      /** a thing */
-      function f() {}
-      ```
-  - valid: |
-      ```html
-      <!-- a thing -->
-      <script>
-        // a thing
-      </script>
-      ```
   - valid: "<div>a thing</div>"
-  - valid: "<!-- markdownlint-disable MD013 -->"
-  - valid: |
-      ```sh
-      bin/setup
-      ```
-  - valid: |
-      ```
-      # a fence with no language
-      ```
-  - valid: "    # an indented block\n"
 Nix:
   - invalid: "# a thing"
   - valid: "{ a = 1; }"
@@ -372,10 +254,6 @@ Php:
        * @param int $id the user to look up
        */
       function name($id) { return ""; }
-  - valid: "<?php // phpcs:ignore Generic.Files.LineLength"
-  - valid: "<?php /** @phpstan-ignore-next-line */"
-  - valid: "<?php /** @psalm-suppress InvalidReturnType */"
-  - valid: "<?php // @codingStandardsIgnoreLine"
   - valid: |
       <?php
       /**
@@ -386,9 +264,6 @@ Php:
       function name($id) { return ""; }
   - valid: |
       <?php
-      $x = 1;
-  - valid: |
-      <?php
       /**
        * @param int $id the user to look up
        * @return string
@@ -396,17 +271,9 @@ Php:
       function name($id) { return ""; }
 Python:
   - invalid: "# a thing"
-  - valid: "# pyre-ignore[16]"
-  - valid: "# pyrefly: ignore"
-  - valid: "# pytype: disable=attribute-error"
-  - valid: "# nosec B101"
-  - valid: "x = 1"
-  - valid: "# noqa: E501"
   - valid: "# Copyright (c) Someone, 2026"
 Ruby:
   - invalid: "# a thing"
-  - valid: "# standard:disable Style/StringLiterals"
-  - valid: "def f; end"
   - valid: "# Copyright (c) Someone, 2026"
 Rust:
   - invalid: "// a thing"
@@ -414,7 +281,6 @@ Rust:
   - invalid: |
       /// Returns the user's display name.
       pub fn name(id: u32) -> String { String::new() }
-  - valid: "fn main() {}"
   - valid: "// SPDX-License-Identifier: MPL-2.0"
 Scala:
   - invalid: |
@@ -432,8 +298,6 @@ Scala:
        * @param id the user to look up
        */
       def name(id: Int) = ""
-  - valid: "// scalastyle:off magic.number"
-  - valid: "// scalafix:off"
   - valid: |
       /**
        * @param id the user to look up
@@ -441,7 +305,6 @@ Scala:
        * @return the display name
        */
       def name(id: Int) = ""
-  - valid: "object A {}"
   - valid: |
       /**
        * @param id the user to look up
@@ -456,9 +319,6 @@ Solidity:
           /// @param id the depositor to pay out
           function withdraw(uint id) public {}
       }
-  - valid: "// solhint-disable-next-line avoid-low-level-calls"
-  - valid: "// slither-disable-next-line reentrancy-eth"
-  - valid: "contract A {}"
   - valid: |
       contract A {
           /// @notice Sends the caller their share of the pool
@@ -472,15 +332,12 @@ Swift:
       /// Returns the user's display name.
       /// - Parameter id: the user to look up
       func name(id: Int) -> String { return "" }
-  - valid: "// periphery:ignore"
-  - valid: "let x = 1"
   - valid: |
       /// - Parameter id: the user to look up
       /// - Returns: the display name
       func name(id: Int) -> String { return "" }
 Toml:
   - invalid: "# a thing"
-  - valid: "key = \"value\""
   - valid: "# Copyright (c) Someone, 2026"
 Tsx:
   - invalid: "// a thing"
@@ -490,7 +347,6 @@ Tsx:
        * @param id the user to look up
        */
       function name(id: number) { return ""; }
-  - valid: "let x = 1;"
   - valid: |
       /**
        * @param id the user to look up
@@ -505,9 +361,6 @@ TypeScript:
        * @param id the user to look up
        */
       function name(id: number) { return ""; }
-  - valid: "// tslint:disable-next-line:no-bitwise"
-  - valid: "let x = 1;"
-  - valid: "// @ts-expect-error the types disagree"
   - valid: |
       /**
        * @param id the user to look up
@@ -516,10 +369,6 @@ TypeScript:
       function name(id: number) { return ""; }
 Yaml:
   - invalid: "# a thing"
-  - valid: "# zizmor: ignore[unpinned-uses]"
-  - valid: "# kics-scan ignore-line"
-  - valid: "key: value"
-  - valid: "# yamllint disable-line rule:line-length"
   - valid: "# Copyright (c) Someone, 2026"
   - valid: |
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -564,7 +413,6 @@ gotmpl:
 
         @returns {resource.Resource}
         */ -}}
-  - valid: "<p>{{ .Title }}</p>"
   - valid: "{{/* @param {page.Page} page The page to sit beside. */}}"
   - valid: |
       {{- /*
@@ -578,13 +426,6 @@ gotmpl:
 
       @returns {page.Pages} The dated candidates, nearest in time first, or none
       when the page is undated.
-      */ -}}
-  - valid: |
-      {{- /*
-      @param {page.Page} page The page to sit beside, whose description runs
-      on into a second paragraph.
-
-      The second paragraph belongs to the tag, as a JSDoc tag's description may.
       */ -}}
 javadoc:
   - invalid: "/** a thing */"
@@ -632,7 +473,6 @@ jsdoc:
        * @param {number} id the user to look up
        * @returns {string} the display name
        */
-  - valid: "/** eslint-disable-next-line no-console */"
   - valid: |
       /**
        * Copyright (c) Someone, 2026

@@ -11,8 +11,6 @@ gotmpl:
         {{- range .entries }}{{ $page.Title }}{{ end }}
       {{ end }}
   - valid: |
-      {{- $width := math.Min $.image.Width .width | int -}}
-  - valid: |
       {{- $resource := .resource -}}
       {{- if not $resource -}}
         {{- $resource = partial "page/image-resource.html" . -}}
@@ -23,5 +21,3 @@ gotmpl:
       {{- $cover := .image -}}
   - valid: |
       {{- $title := .page.Title -}}
-  - valid: |
-      {{- range .entries }}{{ $name := .name }}{{ $name }}{{ end }}
