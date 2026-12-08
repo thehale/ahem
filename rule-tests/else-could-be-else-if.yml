@@ -1,0 +1,681 @@
+# Copyright (c) 2026 Joseph Hale
+# SPDX-License-Identifier: MPL-2.0
+
+Bash:
+  - invalid: |
+      function choose() {
+        if [[ -n "$outer" ]]; then
+          echo "$outer_then"
+        else
+          if [[ -n "$inner" ]]; then
+            echo "$inner_then"
+          else
+            echo "$inner_else"
+          fi
+        fi
+      }
+    valid: |
+      function choose() {
+        if [[ -n "$outer" ]]; then
+          echo "$outer_then"
+        elif [[ -n "$inner" ]]; then
+          echo "$inner_then"
+        else
+          echo "$inner_else"
+        fi
+      }
+  - valid: |
+      function choose() {
+        if [[ -n "$outer" ]]; then
+          if [[ -n "$inner" ]]; then
+            echo "$inner_then"
+          else
+            echo "$inner_else"
+          fi
+        else
+          echo "$outer_else"
+        fi
+      }
+C:
+  - invalid: |
+      const char *choose(void) {
+        if (outer) {
+          return outer_then;
+        } else {
+          if (inner) {
+            return inner_then;
+          } else {
+            return inner_else;
+          }
+        }
+      }
+    valid: |
+      const char *choose(void) {
+        if (outer) {
+          return outer_then;
+        } else if (inner) {
+          return inner_then;
+        } else {
+          return inner_else;
+        }
+      }
+  - valid: |
+      const char *choose(void) {
+        if (outer) {
+          if (inner) {
+            return inner_then;
+          } else {
+            return inner_else;
+          }
+        } else {
+          return outer_else;
+        }
+      }
+Cpp:
+  - invalid: |
+      std::string choose() {
+        if (outer) {
+          return outer_then;
+        } else {
+          if (inner) {
+            return inner_then;
+          } else {
+            return inner_else;
+          }
+        }
+      }
+    valid: |
+      std::string choose() {
+        if (outer) {
+          return outer_then;
+        } else if (inner) {
+          return inner_then;
+        } else {
+          return inner_else;
+        }
+      }
+  - valid: |
+      std::string choose() {
+        if (outer) {
+          if (inner) {
+            return inner_then;
+          } else {
+            return inner_else;
+          }
+        } else {
+          return outer_else;
+        }
+      }
+CSharp:
+  - invalid: |
+      class Program {
+        static string Choose() {
+          if (outer) {
+            return outerThen;
+          } else {
+            if (inner) {
+              return innerThen;
+            } else {
+              return innerElse;
+            }
+          }
+        }
+      }
+    valid: |
+      class Program {
+        static string Choose() {
+          if (outer) {
+            return outerThen;
+          } else if (inner) {
+            return innerThen;
+          } else {
+            return innerElse;
+          }
+        }
+      }
+  - valid: |
+      class Program {
+        static string Choose() {
+          if (outer) {
+            if (inner) {
+              return innerThen;
+            } else {
+              return innerElse;
+            }
+          } else {
+            return outerElse;
+          }
+        }
+      }
+Dart:
+  - invalid: |
+      String choose() {
+        if (outer) {
+          return outerThen;
+        } else {
+          if (inner) {
+            return innerThen;
+          } else {
+            return innerElse;
+          }
+        }
+      }
+    valid: |
+      String choose() {
+        if (outer) {
+          return outerThen;
+        } else if (inner) {
+          return innerThen;
+        } else {
+          return innerElse;
+        }
+      }
+  - valid: |
+      String choose() {
+        if (outer) {
+          if (inner) {
+            return innerThen;
+          } else {
+            return innerElse;
+          }
+        } else {
+          return outerElse;
+        }
+      }
+Go:
+  - invalid: |
+      package main
+
+      func choose() string {
+      	if outer {
+      		return outerThen
+      	} else {
+      		if inner {
+      			return innerThen
+      		} else {
+      			return innerElse
+      		}
+      	}
+      }
+    valid: |
+      package main
+
+      func choose() string {
+      	if outer {
+      		return outerThen
+      	} else if inner {
+      		return innerThen
+      	} else {
+      		return innerElse
+      	}
+      }
+  - valid: |
+      package main
+
+      func choose() string {
+      	if outer {
+      		if inner {
+      			return innerThen
+      		} else {
+      			return innerElse
+      		}
+      	} else {
+      		return outerElse
+      	}
+      }
+gotmpl:
+  - invalid: |
+      {{ with .Outer }}
+        {{ $.OuterThen }}
+      {{ else }}
+        {{ with .Inner }}{{ $.InnerThen }}{{ else }}{{ $.InnerElse }}{{ end }}
+      {{ end }}
+    valid: |
+      {{ with .Outer }}
+        {{ $.OuterThen }}
+      {{ else with .Inner }}
+        {{ $.InnerThen }}
+      {{ else }}
+        {{ $.InnerElse }}
+      {{ end }}
+  - invalid: |
+      {{ if .Outer }}
+        {{ $.OuterThen }}
+      {{ else }}
+        {{ if .Inner }}{{ $.InnerThen }}{{ else }}{{ $.InnerElse }}{{ end }}
+      {{ end }}
+    valid: |
+      {{ if .Outer }}
+        {{ $.OuterThen }}
+      {{ else if .Inner }}
+        {{ $.InnerThen }}
+      {{ else }}
+        {{ $.InnerElse }}
+      {{ end }}
+  - valid: |
+      {{ with .Outer }}
+        {{ with .Inner }}{{ $.InnerThen }}{{ else }}{{ $.InnerElse }}{{ end }}
+      {{ else }}
+        {{ $.OuterElse }}
+      {{ end }}
+Java:
+  - invalid: |
+      class Main {
+        static String choose() {
+          if (outer) {
+            return outerThen;
+          } else {
+            if (inner) {
+              return innerThen;
+            } else {
+              return innerElse;
+            }
+          }
+        }
+      }
+    valid: |
+      class Main {
+        static String choose() {
+          if (outer) {
+            return outerThen;
+          } else if (inner) {
+            return innerThen;
+          } else {
+            return innerElse;
+          }
+        }
+      }
+  - valid: |
+      class Main {
+        static String choose() {
+          if (outer) {
+            if (inner) {
+              return innerThen;
+            } else {
+              return innerElse;
+            }
+          } else {
+            return outerElse;
+          }
+        }
+      }
+JavaScript:
+  - invalid: |
+      function choose() {
+        if (outer) {
+          return outerThen;
+        } else {
+          if (inner) {
+            return innerThen;
+          } else {
+            return innerElse;
+          }
+        }
+      }
+    valid: |
+      function choose() {
+        if (outer) {
+          return outerThen;
+        } else if (inner) {
+          return innerThen;
+        } else {
+          return innerElse;
+        }
+      }
+  - valid: |
+      function choose() {
+        if (outer) {
+          if (inner) {
+            return innerThen;
+          } else {
+            return innerElse;
+          }
+        } else {
+          return outerElse;
+        }
+      }
+Kotlin:
+  - invalid: |
+      fun choose(): String {
+          if (outer) {
+              return outerThen
+          } else {
+              if (inner) {
+                  return innerThen
+              } else {
+                  return innerElse
+              }
+          }
+      }
+    valid: |
+      fun choose(): String {
+          if (outer) {
+              return outerThen
+          } else if (inner) {
+              return innerThen
+          } else {
+              return innerElse
+          }
+      }
+  - valid: |
+      fun choose(): String {
+          if (outer) {
+              if (inner) {
+                  return innerThen
+              } else {
+                  return innerElse
+              }
+          } else {
+              return outerElse
+          }
+      }
+Lua:
+  - invalid: |
+      local function choose()
+        if outer then
+          return outer_then
+        else
+          if inner then
+            return inner_then
+          else
+            return inner_else
+          end
+        end
+      end
+    valid: |
+      local function choose()
+        if outer then
+          return outer_then
+        elseif inner then
+          return inner_then
+        else
+          return inner_else
+        end
+      end
+  - valid: |
+      local function choose()
+        if outer then
+          if inner then
+            return inner_then
+          else
+            return inner_else
+          end
+        else
+          return outer_else
+        end
+      end
+Php:
+  - invalid: |
+      <?php
+      function choose() {
+          if ($outer) {
+              return $outer_then;
+          } else {
+              if ($inner) {
+                  return $inner_then;
+              } else {
+                  return $inner_else;
+              }
+          }
+      }
+    valid: |
+      <?php
+      function choose() {
+          if ($outer) {
+              return $outer_then;
+          } elseif ($inner) {
+              return $inner_then;
+          } else {
+              return $inner_else;
+          }
+      }
+  - valid: |
+      <?php
+      function choose() {
+          if ($outer) {
+              if ($inner) {
+                  return $inner_then;
+              } else {
+                  return $inner_else;
+              }
+          } else {
+              return $outer_else;
+          }
+      }
+Python:
+  - invalid: |
+      def choose():
+          if outer:
+              return outer_then
+          else:
+              if inner:
+                  return inner_then
+              else:
+                  return inner_else
+    valid: |
+      def choose():
+          if outer:
+              return outer_then
+          elif inner:
+              return inner_then
+          else:
+              return inner_else
+  - valid: |
+      def choose():
+          if outer:
+              if inner:
+                  return inner_then
+              else:
+                  return inner_else
+          else:
+              return outer_else
+Ruby:
+  - invalid: |
+      def choose
+        if outer
+          outer_then
+        else
+          if inner
+            inner_then
+          else
+            inner_else
+          end
+        end
+      end
+    valid: |
+      def choose
+        if outer
+          outer_then
+        elsif inner
+          inner_then
+        else
+          inner_else
+        end
+      end
+  - valid: |
+      def choose
+        if outer
+          if inner
+            inner_then
+          else
+            inner_else
+          end
+        else
+          outer_else
+        end
+      end
+Rust:
+  - invalid: |
+      fn choose() -> &'static str {
+          if outer {
+              outer_then
+          } else {
+              if inner {
+                  inner_then
+              } else {
+                  inner_else
+              }
+          }
+      }
+    valid: |
+      fn choose() -> &'static str {
+          if outer {
+              outer_then
+          } else if inner {
+              inner_then
+          } else {
+              inner_else
+          }
+      }
+  - valid: |
+      fn choose() -> &'static str {
+          if outer {
+              if inner {
+                  inner_then
+              } else {
+                  inner_else
+              }
+          } else {
+              outer_else
+          }
+      }
+Scala:
+  - invalid: |
+      def choose(): String = {
+        if (outer) {
+          outerThen
+        } else {
+          if (inner) {
+            innerThen
+          } else {
+            innerElse
+          }
+        }
+      }
+    valid: |
+      def choose(): String = {
+        if (outer) {
+          outerThen
+        } else if (inner) {
+          innerThen
+        } else {
+          innerElse
+        }
+      }
+  - valid: |
+      def choose(): String = {
+        if (outer) {
+          if (inner) {
+            innerThen
+          } else {
+            innerElse
+          }
+        } else {
+          outerElse
+        }
+      }
+Swift:
+  - invalid: |
+      func choose() -> String {
+          if outer {
+              return outerThen
+          } else {
+              if inner {
+                  return innerThen
+              } else {
+                  return innerElse
+              }
+          }
+      }
+    valid: |
+      func choose() -> String {
+          if outer {
+              return outerThen
+          } else if inner {
+              return innerThen
+          } else {
+              return innerElse
+          }
+      }
+  - valid: |
+      func choose() -> String {
+          if outer {
+              if inner {
+                  return innerThen
+              } else {
+                  return innerElse
+              }
+          } else {
+              return outerElse
+          }
+      }
+Tsx:
+  - invalid: |
+      function choose() {
+        if (outer) {
+          return outerThen;
+        } else {
+          if (inner) {
+            return innerThen;
+          } else {
+            return innerElse;
+          }
+        }
+      }
+    valid: |
+      function choose() {
+        if (outer) {
+          return outerThen;
+        } else if (inner) {
+          return innerThen;
+        } else {
+          return innerElse;
+        }
+      }
+  - valid: |
+      function choose() {
+        if (outer) {
+          if (inner) {
+            return innerThen;
+          } else {
+            return innerElse;
+          }
+        } else {
+          return outerElse;
+        }
+      }
+TypeScript:
+  - invalid: |
+      function choose() {
+        if (outer) {
+          return outerThen;
+        } else {
+          if (inner) {
+            return innerThen;
+          } else {
+            return innerElse;
+          }
+        }
+      }
+    valid: |
+      function choose() {
+        if (outer) {
+          return outerThen;
+        } else if (inner) {
+          return innerThen;
+        } else {
+          return innerElse;
+        }
+      }
+  - valid: |
+      function choose() {
+        if (outer) {
+          if (inner) {
+            return innerThen;
+          } else {
+            return innerElse;
+          }
+        } else {
+          return outerElse;
+        }
+      }

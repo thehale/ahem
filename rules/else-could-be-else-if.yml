@@ -1,0 +1,286 @@
+# Copyright (c) 2026 Joseph Hale
+# SPDX-License-Identifier: MPL-2.0
+
+id: else-could-be-else-if
+severity: hint
+message: >-
+  Chain choices at one level. An else that holds only an if/else reads as one
+  more case, so write it as an else-if.
+rule:
+  kind: if_statement
+  has:
+    kind: else_clause
+  all:
+    - nthChild: 1
+    - nthChild:
+        position: 1
+        reverse: true
+  inside:
+    kind: statement_block
+    inside:
+      kind: else_clause
+languages:
+  Bash:
+    addendum: >-
+      Here the else-if is elif.
+    kind: if_statement
+    has:
+      any:
+        - kind: else_clause
+        - kind: elif_clause
+    all:
+      - nthChild: 1
+      - nthChild:
+          position: 1
+          reverse: true
+    inside:
+      kind: else_clause
+  C:
+    kind: if_statement
+    has:
+      kind: else_clause
+    all:
+      - nthChild: 1
+      - nthChild:
+          position: 1
+          reverse: true
+    inside:
+      kind: compound_statement
+      inside:
+        kind: else_clause
+  Cpp:
+    kind: if_statement
+    has:
+      kind: else_clause
+    all:
+      - nthChild: 1
+      - nthChild:
+          position: 1
+          reverse: true
+    inside:
+      kind: compound_statement
+      inside:
+        kind: else_clause
+  CSharp:
+    kind: if_statement
+    has:
+      field: alternative
+      regex: ''
+    all:
+      - nthChild: 1
+      - nthChild:
+          position: 1
+          reverse: true
+    inside:
+      kind: block
+      inside:
+        kind: if_statement
+        field: alternative
+  Dart:
+    kind: if_statement
+    has:
+      field: alternative
+      regex: ''
+    all:
+      - nthChild: 1
+      - nthChild:
+          position: 1
+          reverse: true
+    inside:
+      kind: block
+      inside:
+        kind: if_statement
+        field: alternative
+  Go:
+    kind: if_statement
+    has:
+      field: alternative
+      regex: ''
+    all:
+      - nthChild: 1
+      - nthChild:
+          position: 1
+          reverse: true
+    inside:
+      kind: statement_list
+      inside:
+        kind: block
+        inside:
+          kind: if_statement
+          field: alternative
+  gotmpl:
+    addendum: >-
+      In a template, write it as else if, or as else with for a with.
+    any:
+      - kind: if_action
+      - kind: with_action
+    has:
+      field: alternative
+      regex: ''
+    inside:
+      any:
+        - kind: if_action
+        - kind: with_action
+    follows:
+      any:
+        - regex: \}\}$
+          follows:
+            regex: ^else$
+        - kind: text
+          regex: ^\s*$
+          follows:
+            regex: \}\}$
+            follows:
+              regex: ^else$
+    precedes:
+      any:
+        - regex: ^\{\{
+          precedes:
+            regex: ^end$
+        - kind: text
+          regex: ^\s*$
+          precedes:
+            regex: ^\{\{
+            precedes:
+              regex: ^end$
+  Java:
+    kind: if_statement
+    has:
+      field: alternative
+      regex: ''
+    all:
+      - nthChild: 1
+      - nthChild:
+          position: 1
+          reverse: true
+    inside:
+      kind: block
+      inside:
+        kind: if_statement
+        field: alternative
+  Kotlin:
+    kind: if_expression
+    has:
+      field: alternative
+      regex: ''
+    all:
+      - nthChild: 1
+      - nthChild:
+          position: 1
+          reverse: true
+    inside:
+      kind: statements
+      inside:
+        kind: control_structure_body
+        inside:
+          kind: if_expression
+          field: alternative
+  Lua:
+    addendum: >-
+      Here the else-if is elseif.
+    kind: if_statement
+    has:
+      any:
+        - kind: else_statement
+        - kind: elseif_statement
+    all:
+      - nthChild: 1
+      - nthChild:
+          position: 1
+          reverse: true
+    inside:
+      kind: block
+      inside:
+        kind: else_statement
+  Php:
+    kind: if_statement
+    has:
+      any:
+        - kind: else_clause
+        - kind: else_if_clause
+    all:
+      - nthChild: 1
+      - nthChild:
+          position: 1
+          reverse: true
+    inside:
+      kind: compound_statement
+      inside:
+        kind: else_clause
+  Python:
+    addendum: >-
+      Here the else-if is elif.
+    kind: if_statement
+    has:
+      field: alternative
+      regex: ''
+    all:
+      - nthChild: 1
+      - nthChild:
+          position: 1
+          reverse: true
+    inside:
+      kind: block
+      inside:
+        kind: else_clause
+  Ruby:
+    addendum: >-
+      Here the else-if is elsif.
+    kind: if
+    has:
+      field: alternative
+      regex: ''
+    all:
+      - nthChild: 1
+      - nthChild:
+          position: 1
+          reverse: true
+    inside:
+      kind: else
+      inside:
+        kind: if
+        field: alternative
+  Rust:
+    kind: if_expression
+    has:
+      kind: else_clause
+    inside:
+      kind: expression_statement
+      all:
+        - nthChild: 1
+        - nthChild:
+            position: 1
+            reverse: true
+      inside:
+        kind: block
+        inside:
+          kind: else_clause
+  Scala:
+    kind: if_expression
+    has:
+      field: alternative
+      regex: ''
+    all:
+      - nthChild: 1
+      - nthChild:
+          position: 1
+          reverse: true
+    inside:
+      kind: block
+      inside:
+        kind: if_expression
+        field: alternative
+  Swift:
+    kind: if_statement
+    has:
+      kind: else
+    all:
+      - nthChild: 1
+      - nthChild:
+          position: 1
+          reverse: true
+    inside:
+      kind: statements
+      follows:
+        kind: else
+        stopBy: end
