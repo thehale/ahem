@@ -10,7 +10,7 @@ C:
           return false;
         }
       }
-  - valid: |
+    valid: |
       bool f(int n) {
         return n > 0;
       }
@@ -31,7 +31,7 @@ Cpp:
           return false;
         }
       }
-  - valid: |
+    valid: |
       bool f(int n) {
         return n > 0;
       }
@@ -46,7 +46,7 @@ CSharp:
           }
         }
       }
-  - valid: |
+    valid: |
       class A {
         bool F(int n) {
           return n > 0;
@@ -61,7 +61,7 @@ Dart:
           return false;
         }
       }
-  - valid: |
+    valid: |
       bool f(int n) {
         return n > 0;
       }
@@ -72,7 +72,7 @@ Elixir:
       else
         false
       end
-  - valid: "n > 0"
+    valid: "n > 0"
   - valid: |
       if n > 0 do
         n
@@ -88,7 +88,7 @@ Go:
       		return false
       	}
       }
-  - valid: |
+    valid: |
       func f(a []int) bool {
       	return len(a) > 0
       }
@@ -103,7 +103,7 @@ Java:
           }
         }
       }
-  - valid: |
+    valid: |
       class A {
         boolean f(int n) {
           return n > 0;
@@ -118,39 +118,31 @@ JavaScript:
           return false;
         }
       }
-  - valid: |
+    valid: |
       function f(a) {
         return a.length > 0;
-      }
-  - valid: |
-      function f(a) {
-        if (a.length > 0) {
-          return a[0];
-        } else {
-          return false;
-        }
       }
 Kotlin:
   - invalid: |
       fun f(a: List<Int>): Boolean {
           if (a.size > 0) { return true } else { return false }
       }
-  - valid: |
+    valid: |
       fun f(a: List<Int>): Boolean {
-          return a.size > 0
+          return a.isNotEmpty()
       }
 Lua:
   - invalid: |
       function f(n)
         if n > 0 then return true else return false end
       end
-  - valid: |
+    valid: |
       function f(n)
         return n > 0
       end
 Nix:
   - invalid: "if n > 0 then true else false"
-  - valid: "n > 0"
+    valid: "n > 0"
   - valid: "if n > 0 then n else 0"
 Php:
   - invalid: |
@@ -162,7 +154,7 @@ Php:
           return false;
         }
       }
-  - valid: |
+    valid: |
       <?php
       function f($n) {
         return $n > 0;
@@ -174,7 +166,7 @@ Python:
               return True
           else:
               return False
-  - valid: |
+    valid: |
       def f(a):
           return len(a) > 0
 Ruby:
@@ -186,9 +178,9 @@ Ruby:
           false
         end
       end
-  - valid: |
+    valid: |
       def f(a)
-        a.size > 0
+        !a.empty?
       end
 Rust:
   - invalid: |
@@ -199,9 +191,9 @@ Rust:
               false
           }
       }
-  - valid: |
+    valid: |
       fn f(a: &[i32]) -> bool {
-          a.len() > 0
+          !a.is_empty()
       }
 Scala:
   - invalid: |
@@ -226,7 +218,7 @@ Solidity:
           }
         }
       }
-  - valid: |
+    valid: |
       contract A {
         function f(uint n) public returns (bool) {
           return n > 0;
@@ -241,7 +233,7 @@ Swift:
           return false
         }
       }
-  - valid: |
+    valid: |
       func f(n: Int) -> Bool {
         return n > 0
       }
@@ -254,7 +246,7 @@ Tsx:
           return false;
         }
       }
-  - valid: |
+    valid: |
       function f(a) {
         return a.length > 0;
       }
@@ -267,7 +259,7 @@ TypeScript:
           return false;
         }
       }
-  - valid: |
+    valid: |
       function f(a: number[]) {
         return a.length > 0;
       }

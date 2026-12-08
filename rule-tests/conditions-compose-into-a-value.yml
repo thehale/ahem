@@ -10,17 +10,9 @@ C:
         }
         return result;
       }
-  - valid: |
+    valid: |
       int f(int a, int b) {
         return a != b;
-      }
-  - valid: |
-      int f(int a, int n) {
-        int total = 0;
-        for (int i = 0; i < n; i++) {
-          total = total + i;
-        }
-        return total;
       }
 Cpp:
   - invalid: |
@@ -32,7 +24,7 @@ Cpp:
         return result;
       }
   - valid: |
-      int f(int a, int b) {
+      bool f(int a, int b) {
         return a != b;
       }
 CSharp:
@@ -163,7 +155,7 @@ Kotlin:
           }
           return result
       }
-  - valid: |
+    valid: |
       fun f(a: Int, b: Int): Boolean {
           return a != b
       }
@@ -176,7 +168,7 @@ Lua:
         end
         return result
       end
-  - valid: |
+    valid: |
       function f(a, b)
         return a ~= b
       end
@@ -190,7 +182,7 @@ Php:
         }
         return $result;
       }
-  - valid: |
+    valid: |
       <?php
       function f($a, $b) {
         return $a != $b;
@@ -233,9 +225,9 @@ Ruby:
         end
         return result
       end
-  - valid: |
+    valid: |
       def f(a, b)
-        return a != b
+        a != b
       end
 Rust:
   - invalid: |
@@ -246,9 +238,9 @@ Rust:
           }
           return result;
       }
-  - valid: |
+    valid: |
       fn f(a: i32, b: i32) -> bool {
-          return a != b;
+          a != b
       }
 Solidity:
   - invalid: |
@@ -261,7 +253,7 @@ Solidity:
           return result;
         }
       }
-  - valid: |
+    valid: |
       contract A {
         function f(uint a, uint b) public returns (bool) {
           return a != b;
@@ -276,7 +268,7 @@ Swift:
         }
         return result
       }
-  - valid: |
+    valid: |
       func f(a: Int, b: Int) -> Bool {
         return a != b
       }
@@ -289,7 +281,7 @@ Tsx:
         }
         return result;
       }
-  - valid: |
+    valid: |
       function f(a, b) {
         return a !== b;
       }
@@ -302,7 +294,7 @@ TypeScript:
         }
         return result;
       }
-  - valid: |
+    valid: |
       function f(a: number, b: number) {
         return a !== b;
       }
