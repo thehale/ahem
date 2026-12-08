@@ -24,13 +24,13 @@ principle it breaks, and the rule that found it.
 ```console
 $ ahem check src/session.js
 
+src/session.js:3: The condition is already the answer. Return it, negated if the branches run the other way. [condition-is-already-the-value]
 src/session.js:2: Default to no comments. Instead:
   - delete it, when the code beside it already says it
   - improve a name, when it says what the code is
   - write or update a test, when it asserts what the code does
   - add it to the project's docs, when a reader needs it before any code
-  - move it to the commit message, when it is rationale [comment-earns-nothing]
-src/session.js:3: The condition is already the answer. Return it, negated if the branches run the other way. [condition-is-already-the-value]
+  - move it to the commit message, when it is rationale [harmful-comment]
 ```
 
 A path can be a file or a directory, and several can be given at once. The exit

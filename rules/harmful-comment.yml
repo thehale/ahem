@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Joseph Hale
 # SPDX-License-Identifier: MPL-2.0
 
-id: comment-earns-nothing
+id: harmful-comment
 severity: warning
 message: |-
   Default to no comments. Instead:
