@@ -1,0 +1,176 @@
+# Copyright (c) 2026 Joseph Hale
+# SPDX-License-Identifier: MPL-2.0
+
+id: and-hides-a-branch
+severity: hint
+message: >-
+  These `and` and `or` pick which call runs. Keep them for values, and choose
+  calls with if and else.
+rule:
+  all:
+    - kind: boolean_operator
+    - not: &in-a-condition
+        inside:
+          stopBy: end
+          field: condition
+          regex: .
+    - has:
+        field: operator
+        regex: ^or$
+    - has:
+        field: left
+        all:
+          - has:
+              field: operator
+              regex: ^and$
+          - has:
+              field: right
+              kind: call
+languages:
+  Python:
+    addendum: >-
+      Use `value if condition else other_value`.
+  JavaScript: &javascript
+    addendum: >-
+      Use `condition ? value : otherValue`.
+    all:
+      - kind: binary_expression
+      - not: *in-a-condition
+      - has:
+          field: operator
+          regex: ^\|\|$
+      - has:
+          field: left
+          all:
+            - has:
+                field: operator
+                regex: ^&&$
+            - has:
+                field: right
+                kind: call_expression
+  TypeScript: *javascript
+  Tsx: *javascript
+  Ruby:
+    addendum: >-
+      Use `condition ? value : other_value`.
+    all:
+      - kind: binary
+      - not: *in-a-condition
+      - has:
+          field: operator
+          regex: ^(or|\|\|)$
+      - has:
+          field: left
+          all:
+            - has:
+                field: operator
+                regex: ^(and|&&)$
+            - has:
+                field: right
+                kind: call
+                not:
+                  has:
+                    field: method
+                    regex: \?$
+  Elixir:
+    addendum: >-
+      Use `if condition, do: value, else: other_value`.
+    all:
+      - kind: binary_operator
+      - has:
+          field: operator
+          regex: ^(or|\|\|)$
+      - has:
+          field: left
+          all:
+            - has:
+                field: operator
+                regex: ^(and|&&)$
+            - has:
+                field: right
+                kind: call
+  Lua:
+    addendum: >-
+      Set the value in each branch of an if and else.
+    all:
+      - kind: binary_expression
+      - not: *in-a-condition
+      - has:
+          field: operator
+          regex: ^or$
+      - has:
+          field: left
+          all:
+            - has:
+                field: operator
+                regex: ^and$
+            - has:
+                field: right
+                kind: function_call
+  Bash:
+    addendum: >-
+      Use `if ...; then ...; else ...; fi`.
+    all:
+      - kind: list
+      - has:
+          regex: ^\|\|$
+      - not:
+          has:
+            nthChild:
+              position: 1
+              reverse: true
+            kind: command
+            regex: ^(true|:|return|exit)\b
+      - has:
+          nthChild: 1
+          kind: list
+          all:
+            - has:
+                nthChild: 1
+                any:
+                  - kind: test_command
+                  - kind: compound_statement
+            - has:
+                regex: ^&&$
+            - has:
+                nthChild:
+                  position: 1
+                  reverse: true
+                kind: command
+  gotmpl:
+    message: >-
+      These `and` and `or` pick which partial runs. Keep them for values, and
+      choose partials with `with` or `if` and `else`.
+    all:
+      - kind: function_call
+      - has:
+          field: function
+          regex: ^or$
+      - has:
+          field: arguments
+          has:
+            kind: parenthesized_pipeline
+            has:
+              kind: function_call
+              all:
+                - has:
+                    field: function
+                    regex: ^and$
+                - has:
+                    field: arguments
+                    has:
+                      nthChild:
+                        position: 1
+                        reverse: true
+                      kind: parenthesized_pipeline
+                      has:
+                        kind: function_call
+                        has:
+                          field: function
+                          regex: ^(partial|partialCached)$
+      - inside:
+          stopBy: end
+          field: value
+          any:
+            - kind: variable_definition
+            - kind: assignment

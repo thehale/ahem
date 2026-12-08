@@ -1,0 +1,108 @@
+# Copyright (c) 2026 Joseph Hale
+# SPDX-License-Identifier: MPL-2.0
+
+Bash:
+  - invalid: |
+      [[ -n $condition ]] && echo "$first" || echo "$fallback"
+    valid: |
+      if [[ -n $condition ]]; then echo "$first"; else echo "$fallback"; fi
+  - valid: |
+      [[ -n $condition ]] && echo "$first"
+  - valid: |
+      [[ -n $condition ]] && echo "$first" || true
+  - valid: |
+      [[ -n $condition ]] && echo "$first" || return 1
+Elixir:
+  - invalid: |
+      value = condition && to_string(first) || to_string(fallback)
+    valid: |
+      value = if condition, do: to_string(first), else: to_string(fallback)
+  - valid: |
+      value = condition && to_string(first)
+  - valid: |
+      value = condition && first || fallback
+JavaScript:
+  - invalid: |
+      const value = condition && String(first) || String(fallback);
+    valid: |
+      const value = condition ? String(first) : String(fallback);
+  - valid: |
+      const value = condition && String(first);
+  - valid: |
+      const value = condition && first || fallback;
+Lua:
+  - invalid: |
+      local value = condition and tostring(first) or tostring(fallback)
+    valid: |
+      local value
+      if condition then
+        value = tostring(first)
+      else
+        value = tostring(fallback)
+      end
+  - valid: |
+      local value = condition and tostring(first)
+  - valid: |
+      local value = condition and first or fallback
+Python:
+  - invalid: |
+      value = condition and str(first) or str(fallback)
+    valid: |
+      value = str(first) if condition else str(fallback)
+  - valid: |
+      value = condition and str(first)
+  - valid: |
+      value = condition and first or fallback
+Ruby:
+  - invalid: |
+      value = condition && first.to_s || fallback.to_s
+    valid: |
+      value = condition ? first.to_s : fallback.to_s
+  - valid: |
+      value = condition && first.to_s
+  - valid: |
+      value = condition && first || fallback
+  - valid: |
+      found = condition && first.include?(item) || fallback.include?(item)
+Tsx:
+  - invalid: |
+      const value = condition && String(first) || String(fallback);
+    valid: |
+      const value = condition ? String(first) : String(fallback);
+TypeScript:
+  - invalid: |
+      const value = condition && String(first) || String(fallback);
+    valid: |
+      const value = condition ? String(first) : String(fallback);
+gotmpl:
+  - invalid: |
+      {{- $value := or
+        (and .Params.guard (partial "first.html" .Params.guard))
+        (partial "fallback.html" .) -}}
+    valid: |
+      {{- $value := "" -}}
+      {{- with .Params.guard -}}
+        {{- $value = partial "first.html" . -}}
+      {{- else -}}
+        {{- $value = partial "fallback.html" $ -}}
+      {{- end -}}
+  - invalid: |
+      {{- $value := "" -}}
+      {{- $value = or
+        (and .Params.guard (partialCached "first.html" .Params.guard))
+        (partialCached "fallback.html" .) -}}
+    valid: |
+      {{- $value := "" -}}
+      {{- with .Params.guard -}}
+        {{- $value = partialCached "first.html" . -}}
+      {{- else -}}
+        {{- $value = partialCached "fallback.html" $ -}}
+      {{- end -}}
+  - valid: |
+      {{- $value := and .Params.guard (partial "first.html" .Params.guard) -}}
+  - valid: |
+      {{- $value := or
+        (partial "first.html" .Params.guard)
+        (partial "fallback.html" .) -}}
+  - valid: |
+      {{- $value := or (and .Params.guard .Params.value) "fallback" -}}
