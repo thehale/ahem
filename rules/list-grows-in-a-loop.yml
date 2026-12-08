@@ -1,0 +1,696 @@
+# Copyright (c) 2026 Joseph Hale
+# SPDX-License-Identifier: MPL-2.0
+
+id: list-grows-in-a-loop
+severity: hint
+message: >-
+  Build the list in one expression, not one append per pass of a loop.
+rule:
+  all:
+    - kind: assignment
+    - has:
+        field: variable
+        has:
+          field: name
+          pattern: _N
+    - has:
+        field: value
+        any:
+          - all:
+              - kind: chained_pipeline
+              - has:
+                  nthChild: 1
+                  kind: variable
+                  has:
+                    field: name
+                    pattern: _N
+              - has:
+                  kind: function_call
+                  has:
+                    field: function
+                    regex: ^append$
+          - all:
+              - kind: function_call
+              - has:
+                  field: function
+                  regex: ^append$
+              - has:
+                  field: arguments
+                  has:
+                    kind: variable
+                    has:
+                      field: name
+                      pattern: _N
+    - inside:
+        stopBy:
+          kind: range_action
+        kind: range_action
+        has:
+          field: range
+          kind: function_call
+          has:
+            field: function
+            regex: ^slice$
+languages:
+  gotmpl:
+    addendum: >-
+      Write the entries in one `slice`, filtered with `where`.
+  Python:
+    addendum: >-
+      Use a comprehension.
+    all:
+      - kind: for_statement
+      - follows:
+          kind: expression_statement
+          has:
+            kind: assignment
+            all:
+              - has:
+                  field: left
+                  pattern: $N
+              - has:
+                  field: right
+                  kind: list
+                  not:
+                    has:
+                      nthChild: 1
+      - not:
+          has:
+            field: alternative
+            kind: else_clause
+      - has:
+          field: body
+          all:
+            - not:
+                has:
+                  nthChild: 2
+            - has:
+                any:
+                  - &python-append
+                    kind: expression_statement
+                    has:
+                      kind: call
+                      has:
+                        field: function
+                        kind: attribute
+                        all:
+                          - has:
+                              field: object
+                              pattern: $N
+                          - has:
+                              field: attribute
+                              regex: ^append$
+                  - all:
+                      - kind: if_statement
+                      - not:
+                          has:
+                            field: condition
+                            has:
+                              stopBy: end
+                              kind: identifier
+                              pattern: $N
+                      - not:
+                          has:
+                            field: alternative
+                            regex: ^(else|elif)
+                      - has:
+                          field: consequence
+                          all:
+                            - not:
+                                has:
+                                  nthChild: 2
+                            - has: *python-append
+  JavaScript: &javascript
+    addendum: >-
+      Use `filter` and `map`, or `await Array.fromAsync` when the loop awaits.
+    all:
+      - kind: for_in_statement
+      - follows:
+          any:
+            - kind: lexical_declaration
+            - kind: variable_declaration
+          has:
+            kind: variable_declarator
+            all:
+              - has:
+                  field: name
+                  pattern: $N
+              - has:
+                  field: value
+                  kind: array
+                  not:
+                    has:
+                      nthChild: 1
+      - has:
+          field: body
+          any:
+            - &javascript-append
+              kind: expression_statement
+              has:
+                kind: call_expression
+                has:
+                  field: function
+                  kind: member_expression
+                  all:
+                    - has:
+                        field: object
+                        pattern: $N
+                    - has:
+                        field: property
+                        regex: ^push$
+            - &javascript-single-append
+              kind: statement_block
+              all:
+                - not:
+                    has:
+                      nthChild: 2
+                - has: *javascript-append
+            - kind: statement_block
+              all:
+                - not:
+                    has:
+                      nthChild: 2
+                - has:
+                    kind: if_statement
+                    all:
+                      - not:
+                          has:
+                            field: condition
+                            has:
+                              stopBy: end
+                              kind: identifier
+                              pattern: $N
+                      - not:
+                          has:
+                            field: alternative
+                            kind: else_clause
+                      - has:
+                          field: consequence
+                          any:
+                            - *javascript-append
+                            - *javascript-single-append
+  TypeScript: *javascript
+  Tsx: *javascript
+  Ruby:
+    addendum: >-
+      Use `select`, `map` or `filter_map`.
+    all:
+      - follows:
+          kind: assignment
+          all:
+            - has:
+                field: left
+                pattern: $N
+            - has:
+                field: right
+                kind: array
+                not:
+                  has:
+                    nthChild: 1
+      - any:
+          - kind: for
+            has:
+              field: body
+              all: &ruby-body
+                - not:
+                    has:
+                      nthChild: 2
+                - has:
+                    any:
+                      - any: &ruby-append
+                          - kind: binary
+                            all:
+                              - has:
+                                  field: left
+                                  pattern: $N
+                              - has:
+                                  field: operator
+                                  regex: ^<<$
+                          - kind: call
+                            all:
+                              - has:
+                                  field: receiver
+                                  pattern: $N
+                              - has:
+                                  field: method
+                                  regex: ^(push|append)$
+                      - kind: if_modifier
+                        not:
+                          has:
+                            field: condition
+                            has:
+                              stopBy: end
+                              kind: identifier
+                              pattern: $N
+                        has:
+                          field: body
+                          any: *ruby-append
+          - kind: call
+            all:
+              - has:
+                  field: method
+                  regex: ^each$
+              - has:
+                  field: block
+                  has:
+                    field: body
+                    all: *ruby-body
+  Kotlin:
+    addendum: >-
+      Use `filter` and `map`.
+    all:
+      - kind: for_statement
+      - follows:
+          kind: property_declaration
+          all:
+            - has:
+                kind: variable_declaration
+                has:
+                  kind: simple_identifier
+                  pattern: $N
+            - has:
+                kind: call_expression
+                regex: ^(mutableListOf|arrayListOf|ArrayList)(<[^>]*>)?\(\s*\)$
+      - has:
+          kind: control_structure_body
+          any:
+            - has: &kotlin-append
+                kind: call_expression
+                has:
+                  kind: navigation_expression
+                  all:
+                    - has:
+                        nthChild: 1
+                        pattern: $N
+                    - has:
+                        kind: navigation_suffix
+                        regex: ^\.add$
+            - has:
+                kind: statements
+                all:
+                  - not:
+                      has:
+                        nthChild: 2
+                  - has:
+                      any:
+                        - *kotlin-append
+                        - kind: if_expression
+                          all:
+                            - not:
+                                has:
+                                  field: condition
+                                  has:
+                                    stopBy: end
+                                    kind: simple_identifier
+                                    pattern: $N
+                            - not:
+                                has:
+                                  regex: ^else\b
+                            - has:
+                                field: consequence
+                                any:
+                                  - has: *kotlin-append
+                                  - has:
+                                      kind: statements
+                                      all:
+                                        - not:
+                                            has:
+                                              nthChild: 2
+                                        - has: *kotlin-append
+  Swift:
+    addendum: >-
+      Use `filter` and `map`.
+    all:
+      - kind: for_statement
+      - not:
+          regex: \bawait\b
+      - follows:
+          kind: property_declaration
+          all:
+            - has:
+                field: name
+                has:
+                  field: bound_identifier
+                  pattern: $N
+            - has:
+                field: value
+                regex: ^\[\s*\]$
+      - has:
+          kind: statements
+          all:
+            - not:
+                has:
+                  nthChild: 2
+            - has:
+                any:
+                  - &swift-append
+                    kind: call_expression
+                    has:
+                      kind: navigation_expression
+                      all:
+                        - has:
+                            field: target
+                            pattern: $N
+                        - has:
+                            field: suffix
+                            regex: ^\.append$
+                  - kind: if_statement
+                    all:
+                      - not:
+                          has:
+                            field: condition
+                            has:
+                              stopBy: end
+                              kind: simple_identifier
+                              pattern: $N
+                      - not:
+                          has:
+                            regex: ^else\b
+                      - has:
+                          kind: statements
+                          all:
+                            - not:
+                                has:
+                                  nthChild: 2
+                            - has: *swift-append
+  Rust:
+    addendum: >-
+      Use `filter`, `map` and `collect`.
+    all:
+      - kind: expression_statement
+      - not:
+          regex: \bawait\b
+      - follows:
+          kind: let_declaration
+          all:
+            - has:
+                field: pattern
+                pattern: $N
+            - has:
+                field: value
+                regex: ^(Vec::new\(\)|vec!\[\s*\])$
+      - has:
+          kind: for_expression
+          has:
+            field: body
+            all:
+              - not:
+                  has:
+                    nthChild: 2
+              - has:
+                  any:
+                    - &rust-append
+                      any:
+                        - kind: expression_statement
+                          has: &rust-push
+                            kind: call_expression
+                            has:
+                              field: function
+                              kind: field_expression
+                              all:
+                                - has:
+                                    field: value
+                                    pattern: $N
+                                - has:
+                                    field: field
+                                    regex: ^push$
+                        - *rust-push
+                    - kind: expression_statement
+                      has:
+                        kind: if_expression
+                        all:
+                          - not:
+                              has:
+                                field: condition
+                                has:
+                                  stopBy: end
+                                  kind: identifier
+                                  pattern: $N
+                          - not:
+                              has:
+                                field: alternative
+                                kind: else_clause
+                          - has:
+                              field: consequence
+                              all:
+                                - not:
+                                    has:
+                                      nthChild: 2
+                                - has: *rust-append
+  CSharp:
+    addendum: >-
+      Use `Where`, `Select` and `ToList`, or `ToListAsync` when the loop awaits.
+    all:
+      - kind: foreach_statement
+      - follows:
+          kind: local_declaration_statement
+          has:
+            kind: variable_declaration
+            has:
+              kind: variable_declarator
+              all:
+                - has:
+                    field: name
+                    pattern: $N
+                - has:
+                    regex: ^(new\s+List<[^>]*>\(\s*\)|new\(\s*\)|\[\s*\])$
+      - has:
+          field: body
+          any:
+            - &csharp-append
+              kind: expression_statement
+              has:
+                kind: invocation_expression
+                has:
+                  field: function
+                  kind: member_access_expression
+                  all:
+                    - has:
+                        field: expression
+                        pattern: $N
+                    - has:
+                        field: name
+                        regex: ^Add$
+            - &csharp-single-append
+              kind: block
+              all:
+                - not:
+                    has:
+                      nthChild: 2
+                - has: *csharp-append
+            - kind: block
+              all:
+                - not:
+                    has:
+                      nthChild: 2
+                - has:
+                    kind: if_statement
+                    all:
+                      - not:
+                          has:
+                            field: condition
+                            has:
+                              stopBy: end
+                              kind: identifier
+                              pattern: $N
+                      - not:
+                          has:
+                            field: alternative
+                            regex: .
+                      - has:
+                          field: consequence
+                          any:
+                            - *csharp-append
+                            - *csharp-single-append
+  Dart:
+    addendum: >-
+      Use a collection `for`.
+    all:
+      - kind: for_statement
+      - follows:
+          kind: local_variable_declaration
+          has:
+            kind: initialized_variable_definition
+            all:
+              - has:
+                  field: name
+                  pattern: $N
+              - has:
+                  field: value
+                  regex: ^(<[^>]*>)?\[\s*\]$
+      - has:
+          field: body
+          any:
+            - &dart-append
+              kind: expression_statement
+              has:
+                kind: call_expression
+                has:
+                  field: function
+                  kind: member_expression
+                  all:
+                    - has:
+                        field: object
+                        pattern: $N
+                    - has:
+                        field: property
+                        regex: ^add$
+            - &dart-single-append
+              kind: block
+              all:
+                - not:
+                    has:
+                      nthChild: 2
+                - has: *dart-append
+            - kind: block
+              all:
+                - not:
+                    has:
+                      nthChild: 2
+                - has:
+                    kind: if_statement
+                    all:
+                      - not:
+                          has:
+                            nthChild: 1
+                            has:
+                              stopBy: end
+                              kind: identifier
+                              pattern: $N
+                      - not:
+                          has:
+                            field: alternative
+                            regex: .
+                      - has:
+                          field: consequence
+                          any:
+                            - *dart-append
+                            - *dart-single-append
+  Scala:
+    addendum: >-
+      Use `filter` and `map`, or `for` with `yield`.
+    all:
+      - kind: for_expression
+      - follows:
+          kind: val_definition
+          all:
+            - has:
+                field: pattern
+                pattern: $N
+            - has:
+                field: value
+                any:
+                  - regex: ^(mutable\.)?(List|Array)Buffer\[[^\]]*\]\(\s*\)$
+                  - regex: ^(mutable\.)?(List|Array)Buffer\.empty(\[[^\]]*\])?$
+      - not:
+          regex: \byield\b
+      - has:
+          field: body
+          any:
+            - &scala-append
+              kind: infix_expression
+              all:
+                - has:
+                    field: left
+                    pattern: $N
+                - has:
+                    field: operator
+                    regex: ^\+=$
+            - &scala-single-append
+              kind: block
+              all:
+                - not:
+                    has:
+                      nthChild: 2
+                - has: *scala-append
+            - kind: block
+              all:
+                - not:
+                    has:
+                      nthChild: 2
+                - has:
+                    kind: if_expression
+                    all:
+                      - not:
+                          has:
+                            field: condition
+                            has:
+                              stopBy: end
+                              kind: identifier
+                              pattern: $N
+                      - not:
+                          has:
+                            field: alternative
+                            regex: .
+                      - has:
+                          field: consequence
+                          any:
+                            - *scala-append
+                            - *scala-single-append
+  Php:
+    addendum: >-
+      Use `array_filter` and `array_map`.
+    all:
+      - kind: foreach_statement
+      - follows:
+          kind: expression_statement
+          has:
+            kind: assignment_expression
+            all:
+              - has:
+                  field: left
+                  kind: variable_name
+                  has:
+                    kind: name
+                    pattern: $N
+              - has:
+                  field: right
+                  regex: ^(\[\s*\]|array\(\s*\))$
+      - has:
+          field: body
+          any:
+            - &php-append
+              kind: expression_statement
+              has:
+                kind: assignment_expression
+                has:
+                  field: left
+                  kind: subscript_expression
+                  all:
+                    - regex: \[\s*\]$
+                    - has:
+                        kind: variable_name
+                        has:
+                          kind: name
+                          pattern: $N
+            - &php-single-append
+              kind: compound_statement
+              all:
+                - not:
+                    has:
+                      nthChild: 2
+                - has: *php-append
+            - kind: compound_statement
+              all:
+                - not:
+                    has:
+                      nthChild: 2
+                - has:
+                    kind: if_statement
+                    all:
+                      - not:
+                          has:
+                            field: condition
+                            has:
+                              stopBy: end
+                              kind: name
+                              pattern: $N
+                      - not:
+                          has:
+                            field: alternative
+                            regex: .
+                      - has:
+                          field: body
+                          any:
+                            - *php-append
+                            - *php-single-append

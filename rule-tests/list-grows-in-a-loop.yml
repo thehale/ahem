@@ -1,0 +1,287 @@
+# Copyright (c) 2026 Joseph Hale
+# SPDX-License-Identifier: MPL-2.0
+
+gotmpl:
+  - invalid: |
+      {{- $results := slice }}
+      {{- range slice "first" "second" }}
+        {{- $results = $results | append (printf "%s.html" .) }}
+      {{- end }}
+    valid: |
+      {{- $results := slice "first.html" "second.html" }}
+  - invalid: |
+      {{- $results := slice }}
+      {{- range slice "first" "" "second" }}
+        {{- if . }}{{ $results = append . $results }}{{ end }}
+      {{- end }}
+    valid: |
+      {{- $results := where (slice "first" "" "second") "." "!=" "" }}
+  - valid: |
+      {{- $results := slice }}
+      {{- range .Params.items }}
+        {{- $results = $results | append (printf "%s.html" .) }}
+      {{- end }}
+  - valid: |
+      {{- $results := slice }}
+      {{- range slice .Params.first .Params.second }}
+        {{- range . }}{{ $results = $results | append . }}{{ end }}
+      {{- end }}
+Python:
+  - invalid: |
+      results = []
+      for item in items:
+          results.append(str(item))
+    valid: |
+      results = [str(item) for item in items]
+  - invalid: |
+      results = []
+      for item in items:
+          if item:
+              results.append(item)
+    valid: |
+      results = [item for item in items if item]
+  - invalid: |
+      async def run():
+          results = []
+          for item in items:
+              results.append(await item)
+    valid: |
+      async def run():
+          results = [await item for item in items]
+JavaScript:
+  - invalid: |
+      const results = [];
+      for (const item of items) results.push(String(item));
+    valid: |
+      const results = items.map((item) => String(item));
+  - invalid: |
+      const results = [];
+      for (const item of items) {
+        if (item) results.push(item);
+      }
+    valid: |
+      const results = items.filter((item) => item);
+  - invalid: |
+      const results = [];
+      for await (const item of items) results.push(String(item));
+    valid: |
+      const results = await Array.fromAsync(items, (item) => String(item));
+  - invalid: |
+      const results = [];
+      for (const item of items) results.push(await item);
+    valid: |
+      const results = await Array.fromAsync(items);
+TypeScript:
+  - invalid: |
+      const results = [];
+      for (const item of items) {
+        results.push(String(item));
+      }
+    valid: |
+      const results = items.map((item) => String(item));
+Tsx:
+  - invalid: |
+      const results = [];
+      for (const item of items) {
+        results.push(<li>{item}</li>);
+      }
+    valid: |
+      const results = items.map((item) => <li>{item}</li>);
+Ruby:
+  - invalid: |
+      results = []
+      items.each do
+        results << it if it
+      end
+    valid: |
+      results = items.select { it }
+  - invalid: |
+      results = []
+      for item in items
+        results.push(item.to_s)
+      end
+    valid: |
+      results = items.map { it.to_s }
+Kotlin:
+  - invalid: |
+      val results = mutableListOf()
+      for (item in items) {
+          if (item != null) results.add(item)
+      }
+    valid: |
+      val results = items.filter { it != null }
+  - invalid: |
+      val results = mutableListOf()
+      for (item in items) results.add(item.toString())
+    valid: |
+      val results = items.map { it.toString() }
+Swift:
+  - invalid: |
+      var results = []
+      for item in items {
+          if !item.isEmpty { results.append(item) }
+      }
+    valid: |
+      var results = items.filter { !$0.isEmpty }
+  - invalid: |
+      var results = []
+      for item in items {
+          results.append(String(item))
+      }
+    valid: |
+      var results = items.map { String($0) }
+  - valid: |
+      var results = []
+      for item in items { results.append(await item.value) }
+Rust:
+  - invalid: |
+      fn main() {
+          let mut results = Vec::new();
+          for item in items {
+              results.push(item.to_string());
+          }
+      }
+    valid: |
+      fn main() {
+          let results: Vec<_> = items
+              .into_iter()
+              .map(|item| item.to_string())
+              .collect();
+      }
+  - invalid: |
+      fn main() {
+          let mut results = vec![];
+          for item in items {
+              if !item.is_empty() {
+                  results.push(item);
+              }
+          }
+      }
+    valid: |
+      fn main() {
+          let results: Vec<_> = items
+              .into_iter()
+              .filter(|item| !item.is_empty())
+              .collect();
+      }
+  - valid: |
+      async fn run() {
+          let mut results = Vec::new();
+          for item in items {
+              results.push(item.await);
+          }
+      }
+CSharp:
+  - invalid: |
+      class Example {
+          void Run() {
+              var results = new List<string>();
+              foreach (var item in items) {
+                  if (item != null) results.Add(item);
+              }
+          }
+      }
+    valid: |
+      class Example {
+          void Run() {
+              var results = items.Where(item => item != null).ToList();
+          }
+      }
+  - invalid: |
+      class Example {
+          void Run() {
+              List<string> results = [];
+              foreach (var item in items) results.Add(item.ToString());
+          }
+      }
+    valid: |
+      class Example {
+          void Run() {
+              List<string> results = items
+                  .Select(item => item.ToString())
+                  .ToList();
+          }
+      }
+  - invalid: |
+      class Example {
+          async Task Run() {
+              var results = new List<string>();
+              await foreach (var item in items) results.Add(item.ToString());
+          }
+      }
+    valid: |
+      class Example {
+          async Task Run() {
+              var results = await items
+                  .Select(item => item.ToString())
+                  .ToListAsync();
+          }
+      }
+Dart:
+  - invalid: |
+      void main() {
+        final results = [];
+        for (final item in items) {
+          if (item != null) results.add(item);
+        }
+      }
+    valid: |
+      void main() {
+        final results = [for (final item in items) if (item != null) item];
+      }
+  - invalid: |
+      void main() {
+        final results = [];
+        for (final item in items) results.add(item.toString());
+      }
+    valid: |
+      void main() {
+        final results = [for (final item in items) item.toString()];
+      }
+  - invalid: |
+      Future<void> main() async {
+        final results = [];
+        for (final item in items) results.add(await item);
+      }
+    valid: |
+      Future<void> main() async {
+        final results = [for (final item in items) await item];
+      }
+Scala:
+  - invalid: |
+      object Example {
+        val results = ListBuffer[String]()
+        for (item <- items) {
+          if (item != null) results += item
+        }
+      }
+    valid: |
+      object Example {
+        val results = items.filter(_ != null)
+      }
+  - invalid: |
+      object Example {
+        val results = ArrayBuffer.empty[String]
+        for (item <- items) results += item.toString
+      }
+    valid: |
+      object Example {
+        val results = items.map(_.toString)
+      }
+Php:
+  - invalid: |
+      <?php
+      $results = [];
+      foreach ($items as $item) {
+          if ($item) $results[] = $item;
+      }
+    valid: |
+      <?php
+      $results = array_filter($items);
+  - invalid: |
+      <?php
+      $results = array();
+      foreach ($items as $item) $results[] = strval($item);
+    valid: |
+      <?php
+      $results = array_map('strval', $items);
