@@ -40,6 +40,7 @@ struct Tailored {
 pub struct Entry {
 	pub invalid: Option<Flagged>,
 	pub valid: Option<String>,
+	pub misparsed: bool,
 }
 
 impl TryFrom<serde_yaml::Mapping> for Entry {
@@ -47,14 +48,22 @@ impl TryFrom<serde_yaml::Mapping> for Entry {
 
 	fn try_from(entry: serde_yaml::Mapping) -> Result<Self, String> {
 		let keys: Vec<Option<&str>> = entry.keys().map(serde_yaml::Value::as_str).collect();
-		match keys.as_slice() {
+		match snippet_keys(&keys) {
 			[Some("invalid")] | [Some("valid")] | [Some("invalid"), Some("valid")] => Ok(Entry {
 				invalid: field(&entry, "invalid")?,
 				valid: field(&entry, "valid")?,
+				misparsed: field(&entry, "misparsed")?.unwrap_or_default(),
 			}),
 			[Some("valid"), Some("invalid")] => Err("write invalid before valid in an entry".to_string()),
-			_ => Err("an entry holds invalid, valid, or both, and nothing else".to_string()),
+			_ => Err("an entry holds invalid, valid, or both, then at most misparsed".to_string()),
 		}
+	}
+}
+
+fn snippet_keys<'a>(keys: &'a [Option<&'a str>]) -> &'a [Option<&'a str>] {
+	match keys.split_last() {
+		Some((Some("misparsed"), snippets)) => snippets,
+		_ => keys,
 	}
 }
 
@@ -326,6 +335,20 @@ languages:
 	}
 
 	#[test]
+	fn reads_a_misparsed_entry() {
+		let entry: Entry = from_str("valid: f(retry)\nmisparsed: true\n").unwrap();
+		assert!(entry.misparsed);
+	}
+
+	#[test]
+	fn refuses_an_entry_holding_only_misparsed() {
+		assert_eq!(
+			entry_error("misparsed: true\n"),
+			"an entry holds invalid, valid, or both, then at most misparsed"
+		);
+	}
+
+	#[test]
 	fn refuses_an_entry_writing_valid_before_invalid() {
 		assert_eq!(
 			entry_error("valid: f(retry)\ninvalid: f(true)\n"),
@@ -337,7 +360,7 @@ languages:
 	fn refuses_an_entry_holding_another_key() {
 		assert_eq!(
 			entry_error("invalid: f(true)\nnote: why\n"),
-			"an entry holds invalid, valid, or both, and nothing else"
+			"an entry holds invalid, valid, or both, then at most misparsed"
 		);
 	}
 
@@ -345,7 +368,7 @@ languages:
 	fn refuses_an_empty_entry() {
 		assert_eq!(
 			entry_error("{}"),
-			"an entry holds invalid, valid, or both, and nothing else"
+			"an entry holds invalid, valid, or both, then at most misparsed"
 		);
 	}
 

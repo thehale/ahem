@@ -71,6 +71,10 @@ flagged snippet and its rewrite differ only where the fix changes the shape.
 A valid snippet pins a boundary no other snippet pins, in code we would
 endorse. Where no such code shows a boundary, the case stays undefined.
 
+A snippet has to parse cleanly, unless the code is right and the grammar reads
+it wrong. Then mark the entry `misparsed: true`, which the test holds to the
+grammar still failing on it.
+
 ## The matcher
 
 Read the tree before writing it: `cargo run --example ast -- LANGUAGE PATH`.

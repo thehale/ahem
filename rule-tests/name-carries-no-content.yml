@@ -14,6 +14,20 @@ Bash:
         run greet
         [ "$output" = hi ]
       }
+  - invalid: |
+      [[ "$output" == *"hello"$'\n'* ]]
+    valid: |
+      @test "greets" {
+        run greet
+        [ "$status" -eq 0 ]
+      }
+
+      @test "greets on a line of its own" {
+        run greet
+        [ "$status" -eq 0 ]
+        [[ "$output" == *"hello"$'\n'* ]]
+      }
+    misparsed: true
 C:
   - invalid: "int data = 1;"
     valid: "int attempts = 1;"

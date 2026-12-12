@@ -30,7 +30,6 @@ languages:
     except:
       regex: "^output$"
       inside:
-        kind: program
         stopBy: end
         has:
           kind: command_name

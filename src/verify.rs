@@ -39,7 +39,7 @@ pub fn verify(rules: &[Rule]) -> usize {
 				let place = format!("{}.{lang} entry {}", rule.id, index + 1);
 				for (source, expectation) in expectations(entry) {
 					cases += 1;
-					failures += check_case(rule, *lang, &place, source, expectation);
+					failures += check_case(rule, *lang, &place, source, entry.misparsed, expectation);
 				}
 			}
 		}
@@ -60,15 +60,23 @@ fn expectations(entry: &Entry) -> impl Iterator<Item = (&str, Expectation)> {
 	invalid.chain(valid)
 }
 
-fn check_case(rule: &Rule, lang: Lang, place: &str, source: &str, expectation: Expectation) -> usize {
+fn check_case(
+	rule: &Rule,
+	lang: Lang,
+	place: &str,
+	source: &str,
+	is_misparsed: bool,
+	expectation: Expectation,
+) -> usize {
 	let chunks = chunks(lang.ast_grep(source), Some(MARKUP));
-	if let Some(chunk) = chunks.iter().find(|chunk| is_broken(chunk)) {
-		say(&format!(
-			"FAIL {place}: snippet is not {} in {source:?}",
-			chunk.lang()
-		));
-		return 1;
+	match (chunks.iter().find(|chunk| is_broken(chunk)), is_misparsed) {
+		(Some(chunk), false) => fail(place, &format!("snippet is not {}", chunk.lang()), source),
+		(None, true) => fail(place, "snippet parses, so drop misparsed", source),
+		_ => judge(rule, &chunks, place, source, expectation),
 	}
+}
+
+fn judge(rule: &Rule, chunks: &[Chunk], place: &str, source: &str, expectation: Expectation) -> usize {
 	let found = chunks
 		.iter()
 		.flat_map(|chunk| chunk.found(rule))
@@ -77,9 +85,13 @@ fn check_case(rule: &Rule, lang: Lang, place: &str, source: &str, expectation: E
 	if expectation.is_met_by(found) {
 		0
 	} else {
-		say(&format!("FAIL {place}: {} in {source:?}", expectation.describe()));
-		1
+		fail(place, &expectation.describe(), source)
 	}
+}
+
+fn fail(place: &str, reason: &str, source: &str) -> usize {
+	say(&format!("FAIL {place}: {reason} in {source:?}"));
+	1
 }
 
 fn is_broken(chunk: &Chunk) -> bool {
