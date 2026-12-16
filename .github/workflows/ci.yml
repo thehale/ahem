@@ -25,8 +25,10 @@ jobs:
         with:
           path: |
             ~/.local/share/mise/installs
-            ~/.cache/mise
-          key: mise-${{ runner.os }}-${{ hashFiles('mise.toml') }}
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: mise-${{ runner.os }}-${{ hashFiles('mise.toml', 'Cargo.lock') }}
           restore-keys: |
             mise-${{ runner.os }}-
 
@@ -35,7 +37,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           bin/setup
-          echo "$HOME/.local/share/mise/bin" >> "$GITHUB_PATH"
+          mise prune --tools --yes
           echo "$HOME/.local/share/mise/shims" >> "$GITHUB_PATH"
 
       - name: CI
