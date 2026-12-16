@@ -12,14 +12,14 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib/tools"
 [[ -n "${PREFLIGHT_RUN:-}" ]] || exec preflight run "$0" "$@"
 
 group "Bash" <<'BASH'
-	check "Shebang" "filelike bash | bin/check/shebang '#!/usr/bin/env bash'" \
-	          --fix "filelike bash | bin/check/shebang --fix '#!/usr/bin/env bash'"
+	check "Shebang" "filelike bash | bashful shebang" \
+	          --fix "filelike bash | bashful shebang --fix"
 	check "Lint" "filelike bash | xargs shellcheck --external-sources"
 	check "Format" "filelike bash | xargs shfmt --diff" \
 	         --fix "filelike bash | xargs shfmt --write"
-	check "Order" "filelike bash | bashorder check" \
-	        --fix "filelike bash | bashorder check --fix"
-	check "Portability" "filelike bash bats | bin/check/portable"
+	check "Order" "filelike bash | bashful order" \
+	        --fix "filelike bash | bashful order --fix"
+	check "Portability" "filelike bash bats | bashful portable"
 	check "Test" "bin/check/bats"
 BASH
 
